@@ -6,6 +6,7 @@ import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
 import { FAMILIES, addDays, categoriesOf, classesBetween, contactLink, fmtDay, iso, timeRange, useEvents, useStudioClasses } from '../lib/events'
 import { spotKey, spotOf } from '../lib/places'
+import EventCard from '../components/EventCard'
 
 const EventMap = lazy(() => import('../components/EventMap'))
 
@@ -25,29 +26,7 @@ function windowFor(when, today) {
   }
 }
 
-/** A short list of an event's types, for its card. */
-const typesOf = (e) => [...categoriesOf(e)].slice(0, 2)
-
-export function EventCard({ e }) {
-  const verified = !!(e.space_id || e.facilitator_id)
-  return (
-    <a href={`/event/${e.id}`} className="cal-card" data-cursor="hover">
-      <div className="cal-thumb">
-        {e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">✦</span>}
-      </div>
-      <div className="cal-card-body">
-        <p className="cal-time">{timeRange(e) || 'Time to be confirmed'}{e.end_date && e.end_date !== e.start_date ? ` · until ${fmtDay(e.end_date, { month: 'short', day: 'numeric' })}` : ''}</p>
-        <h3 className="cal-title">{e.title}</h3>
-        <p className="cal-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</p>
-        <p className="cal-meta">
-          {e.price_note && <span>{e.price_note}</span>}
-          {typesOf(e).map((t) => <span key={t} className="cal-tag">{t}</span>)}
-          {verified && <span className="cal-tag is-verified">Verified host ✦</span>}
-        </p>
-      </div>
-    </a>
-  )
-}
+export { EventCard }
 
 export default function CalendarPage() {
   const today = useMemo(() => iso(new Date()), [])

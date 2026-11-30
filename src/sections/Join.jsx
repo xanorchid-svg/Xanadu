@@ -37,7 +37,7 @@ export default function Join() {
           <p className="eyebrow">The waitlist</p>
           <Reveal className="display">Be first through <Shimmer>the door</Shimmer>.</Reveal>
           <Rise as="p" className="body">
-            Seekers enter when the founding circle is complete. Create your Xanadu account now with the stay you dream of, and we'll write to you when the doors open.
+            Your account is free. Create it now with the stay you dream of, and as the doors open you'll see who's going, chat with the community, find one-on-one sessions and read reviews. We'll write to you when it's your turn.
           </Rise>
           <Rise as="p" className="join-hosts" delay={0.15}>
             Hold a space or guide others? <a className="text-link" href={LINKS.container}>Apply as a Container</a> or <a className="text-link" href={LINKS.facilitator}>a Facilitator</a>.

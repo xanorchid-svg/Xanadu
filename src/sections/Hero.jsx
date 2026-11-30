@@ -157,6 +157,7 @@ export default function Hero() {
             <span className="ht-line">Xanadu begins</span>{' '}
             <span className="ht-line">with <Shimmer>you</Shimmer>.</span>
           </h1>
+          <p className="hero-sub">Trusted spaces, guides and rituals for a different way of living. Now in Nosara, Costa Rica.</p>
         </div>
 
         <div ref={photosRef} className="hero-photos" aria-hidden="true">

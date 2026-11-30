@@ -1522,3 +1522,40 @@ html.modal-open { overflow: hidden; }
   .cls-where { white-space: normal; }
   .cls-more { padding-left: 4px; }
 }
+
+/* ---------- Home: what's open to everyone, and what a free account adds ---------- */
+.hero-sub {
+  margin: 18px auto 0; max-width: 34ch; font-size: clamp(14.5px, 1.3vw, 17px); line-height: 1.6; color: var(--ivory-dim);
+  opacity: 0; animation: fade-up 1.4s var(--ease) 2.3s forwards;
+}
+.living-links { margin-top: 8px; display: flex; justify-content: center; }
+.offer { padding: clamp(80px, 12vh, 140px) 0; position: relative; }
+.offer .narrow { margin-bottom: 0; }
+.offer-members { padding-top: clamp(40px, 6vh, 80px); }
+.offer-k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft, #D2B488); margin-bottom: 18px; }
+.offer-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); margin-top: clamp(40px, 7vh, 72px); align-items: start; }
+.offer-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+.offer-list li { display: grid; gap: 4px; padding-left: 22px; position: relative; }
+.offer-list li::before { content: '✦'; position: absolute; left: 0; top: 2px; font-size: 12px; color: var(--iri-gold, #E8BF8A); }
+.offer-list b { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.2; }
+.offer-list span { font-size: 15px; line-height: 1.6; color: var(--ivory-dim); }
+.offer-events { display: grid; gap: 12px; }
+.offer-all { margin-top: 22px; }
+.offer-skel { display: grid; gap: 12px; }
+.offer-skel i { display: block; height: 140px; border-radius: 20px; background: rgba(246, 241, 232, .05); animation: offer-pulse 1.6s ease-in-out infinite; }
+@keyframes offer-pulse { 50% { opacity: .5; } }
+.perk-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); margin: clamp(40px, 7vh, 72px) 0 clamp(36px, 6vh, 56px); }
+.perk { padding: 26px 24px 24px; border-radius: 22px; background: rgba(16, 27, 44, .55); text-align: left; }
+.perk-mark { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--a); box-shadow: 0 0 18px -6px var(--a); margin-bottom: 18px; }
+.perk-mark i { position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle, var(--b), transparent 70%); }
+.perk-t { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; line-height: 1.15; margin-bottom: 8px; }
+.perk-d { font-size: 15px; line-height: 1.6; color: var(--ivory-dim); }
+.offer-fine { text-align: center; font-size: 13.5px; color: var(--ivory-dim); margin-top: 18px; }
+@media (max-width: 900px) {
+  .offer-grid { grid-template-columns: 1fr; }
+  .perk-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .perk-row { grid-template-columns: 1fr; }
+  .perk { padding: 22px 20px; }
+}

@@ -1,0 +1,92 @@
+import Button from '../components/Button'
+import { Reveal, Rise, Shimmer } from '../components/Reveal'
+import { openJoin } from '../lib/joinModal'
+import { LINKS } from '../lib/links'
+import { useEvents } from '../lib/events'
+import EventCard from '../components/EventCard'
+
+/** What anyone can open today, no account needed. */
+const OPEN = [
+  { t: 'The Rituals calendar', d: 'Classes, circles, ceremonies, dance, breathwork and retreats around Nosara, with a map and filters for every kind of practice.' },
+  { t: 'Every detail', d: 'When and where, the price, and how to reach the host directly.' },
+  { t: 'Studio classes', d: 'Daily yoga, Pilates and movement schedules from the studios themselves.' },
+  { t: 'Design your stay', d: 'How long, how you’d spend your days, and where you feel most alive.' },
+]
+
+/** What a free account opens. */
+const MEMBER = [
+  { t: 'See who’s going', d: 'Say you’re going to a ritual and see who else will be there.', c: ['#E09AC4', '#B58BE0'] },
+  { t: 'Chat with the community', d: 'Talk with the people going, and meet the community near you before you arrive.', c: ['#6FB7BF', '#8F9BE6'] },
+  { t: 'One-on-one sessions', d: 'Private sessions with personally reviewed guides: bodywork, massage, somatic therapy, coaching and healing.', c: ['#9DBB7A', '#6FB7BF'] },
+  { t: 'Reviews', d: 'Read what people who went really thought of a guide, a space or a ritual, and share your own.', c: ['#E8BF8A', '#E09AC4'] },
+  { t: 'Matched to you', d: 'Tell us your stay and we’ll match you to the spaces, guides and rituals that fit.', c: ['#B58BE0', '#E8BF8A'] },
+  { t: 'Message hosts', d: 'Ask a space or a guide anything, all in one place.', c: ['#8F9BE6', '#9DBB7A'] },
+]
+
+/** Open to everyone: what's on now, with no sign-up. */
+export function OpenToAll() {
+  const { events, loading } = useEvents()
+  const next = events.slice(0, 4)
+  return (
+    <section id="open" className="offer">
+      <div className="wrap">
+        <p className="eyebrow center">Open to everyone · Now in Nosara, Costa Rica</p>
+        <Reveal className="display center">No account <Shimmer>needed</Shimmer>.</Reveal>
+        <Rise as="p" className="body center narrow">
+          Start with the rituals. Everything happening around Nosara is gathered in one calendar, open to anyone, so you can find your way in before you ever sign up.
+        </Rise>
+
+        <div className="offer-grid">
+          <Rise className="offer-list">
+            <p className="offer-k">Free for everyone</p>
+            <ul>
+              {OPEN.map((o) => (
+                <li key={o.t}><b>{o.t}</b><span>{o.d}</span></li>
+              ))}
+            </ul>
+          </Rise>
+          <Rise className="offer-now" delay={0.1}>
+            <p className="offer-k">Coming up</p>
+            {loading ? (
+              <div className="offer-skel" aria-hidden="true"><i /><i /><i /></div>
+            ) : next.length ? (
+              <div className="offer-events">{next.map((e) => <EventCard key={e.id} e={e} showDate />)}</div>
+            ) : (
+              <p className="body">New rituals are added every week.</p>
+            )}
+            <a href="/rituals" className="deep-link offer-all" data-cursor="hover"><span>See all rituals</span><i>→</i></a>
+          </Rise>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** With a free account: everything beyond browsing. */
+export function Members() {
+  return (
+    <section id="members" className="offer offer-members">
+      <div className="wrap">
+        <p className="eyebrow center">With a free account</p>
+        <Reveal className="display center">Come <Shimmer>closer</Shimmer>.</Reveal>
+        <Rise as="p" className="body center narrow">
+          Join Xanadu free to say you’re going, see who else is, message the community and find sessions like bodywork and guidance.
+        </Rise>
+        <div className="perk-row">
+          {MEMBER.map((m, i) => (
+            <Rise key={m.t} className="perk iri-border" delay={i * 0.06} style={{ '--a': m.c[0], '--b': m.c[1] }}>
+              <span className="perk-mark" aria-hidden="true"><i /></span>
+              <h3 className="perk-t">{m.t}</h3>
+              <p className="perk-d">{m.d}</p>
+            </Rise>
+          ))}
+        </div>
+        <Rise className="closing-actions" delay={0.2}>
+          <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu free</Button>
+          <Button href={LINKS.facilitator} variant="ghost">Host with us</Button>
+        </Rise>
+        <p className="offer-fine">Free to join. Seekers come in as the doors open, and your account holds your place.</p>
+      </div>
+    </section>
+  )
+}
