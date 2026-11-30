@@ -2,7 +2,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import { LINKS } from '../lib/links'
-import { iso, useEvents } from '../lib/events'
+import { iso, minutes, useEvents } from '../lib/events'
 import EventCard from '../components/EventCard'
 
 /** What anyone can open today, no account needed. */
@@ -28,8 +28,12 @@ export function OpenToAll() {
   const { events, loading } = useEvents()
   // the next ones to start come first; series already under way only fill the gaps
   const today = iso(new Date())
-  const starting = events.filter((e) => e.start_date && e.start_date >= today)
-  const next = [...starting, ...events.filter((e) => !starting.includes(e))].slice(0, 4)
+  const now = new Date()
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  // anything later today still counts; what has already finished today doesn't
+  const notOver = (e) => e.start_date > today || minutes(e.end_time || e.start_time || '') > nowMin
+  const starting = events.filter((e) => e.start_date && e.start_date >= today && notOver(e))
+  const next = [...starting, ...events.filter((e) => !starting.includes(e) && e.start_date !== today)].slice(0, 4)
   return (
     <section id="open" className="offer">
       <div className="wrap">
