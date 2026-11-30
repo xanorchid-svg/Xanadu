@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, addDays, categoriesOf, classesBetween, contactLink, fmtDay, iso, timeRange, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, addDays, categoriesOf, classesBetween, contactLink, fmtDay, iso, useEvents, useStudioClasses } from '../lib/events'
 import { spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 
