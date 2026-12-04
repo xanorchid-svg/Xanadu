@@ -9,6 +9,7 @@ import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
+import { specialOn } from '../lib/specialDays'
 
 const EventMap = lazy(() => import('../components/EventMap'))
 
@@ -96,7 +97,12 @@ function DayBlock({ day, list, classes, title, series, timed, openClasses, me })
   const rest = list.filter((e) => e.start_date >= day)
   return (
     <section className="cal-day">
-      {title && <h2 className="cal-day-h">{title}</h2>}
+      {title && (
+        <h2 className="cal-day-h">
+          {title}
+          {specialOn(day).map((x) => <span key={x.label} className={`rt-special is-${x.kind}`}>{x.icon} {x.label}</span>)}
+        </h2>
+      )}
       {PARTS.map((p) => {
         const items = rest.filter((e) => partOf(e) === p)
         if (!items.length) return null
@@ -293,6 +299,7 @@ export default function CalendarPage() {
                 <button key={d} type="button" className={`rt-day ${day === d ? 'is-on' : ''}`} aria-pressed={day === d} onClick={() => pickDay(d)}>
                   <b>{i === 0 ? 'Today' : i === 1 ? 'Tmrw' : fmtDay(d, { weekday: 'short' })}</b>
                   <small>{i < 2 ? fmtDay(d, { weekday: 'short', day: 'numeric' }) : at(d).getDate()}</small>
+                  {specialOn(d).filter((x) => x.kind === 'moon' || x.kind === 'sky').slice(0, 1).map((x) => <i key={x.label} className="rt-day-mark" title={x.label}>{x.icon}</i>)}
                 </button>
               )).flatMap((el, i) => i === 1 ? [el, (
                 <button key="weekend" type="button" className={`rt-day is-wide ${day === 'weekend' ? 'is-on' : ''}`} aria-pressed={day === 'weekend'} onClick={() => pickDay('weekend')}><b>Weekend</b><small>{`${fmtDay(weekend[0], { weekday: 'short' })}–${fmtDay(weekend[1], { weekday: 'short' })}`}</small></button>
@@ -488,9 +495,37 @@ export default function CalendarPage() {
           </div>
         )}
 
+        <SessionsTeaser />
         <CalendarJoin />
       </article>
     </Shell>
+  )
+}
+
+/** One-on-one sessions: the same categories as the app's Sessions, open to members. */
+const SESSIONS = [
+  { label: 'Bodywork', blurb: 'Massage, chiropractic, acupuncture and more' },
+  { label: 'Energy & sound', blurb: 'Reiki, private sound healing, energy work' },
+  { label: 'Inner work', blurb: 'Coaching, therapy, constellations, somatic work' },
+  { label: 'Guidance', blurb: 'Astrology, human design, akashic records' },
+  { label: 'Private classes', blurb: 'Private yoga, surf, aerial, Spanish, music' },
+  { label: 'Women’s health', blurb: 'Doulas, birth and postpartum support' },
+]
+function SessionsTeaser() {
+  return (
+    <section className="rt-sessions">
+      <p className="eyebrow center">One-on-one, with a free account</p>
+      <h2 className="display center rt-sessions-h">Sessions</h2>
+      <p className="body center narrow">Private sessions with personally reviewed guides around Nosara. Sign up free to see who offers them, read reviews and message them directly.</p>
+      <div className="rt-sess-grid">
+        {SESSIONS.map((x) => (
+          <button key={x.label} type="button" className="rt-sess iri-border" onClick={openJoin} aria-haspopup="dialog" data-cursor="hover">
+            <b>{x.label}</b><span>{x.blurb}</span><em>Sign up free to see guides →</em>
+          </button>
+        ))}
+      </div>
+      <p className="rt-sess-host">Offer sessions yourself? <a href="/apply/facilitator">Apply free as a Facilitator</a>.</p>
+    </section>
   )
 }
 

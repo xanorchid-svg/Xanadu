@@ -1732,3 +1732,21 @@ html.modal-open { overflow: hidden; }
 .rt-ask-a { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
 .rt-locmsg { text-align: center; font-size: 13.5px; color: var(--ivory-dim); margin-top: 10px; }
 .rr-far { color: #6FB7BF; }
+.rt-special { display: inline-block; margin-left: 12px; vertical-align: middle; font: 500 12px var(--sans); letter-spacing: .02em; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(181, 139, 224, .4); background: rgba(181, 139, 224, .1); color: var(--ivory); }
+.rt-special.is-holiday, .rt-special.is-celebration { border-color: rgba(232, 191, 138, .4); background: rgba(232, 191, 138, .08); }
+.rt-day { position: relative; }
+.rt-day-mark { position: absolute; top: -6px; right: -4px; font-style: normal; font-size: 12px; }
+.rt-days { padding-top: 6px; }
+.rt-sessions { max-width: 1000px; margin: 0 auto; padding: clamp(70px, 11vh, 120px) var(--gutter) 0; }
+.rt-sessions-h { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+.rt-sess-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+.rt-sess { text-align: left; padding: 18px; border-radius: 18px; background: rgba(16, 27, 44, .55); border: 0; color: var(--ivory); cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+.rt-sess b { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; }
+.rt-sess span { font-size: 14px; color: var(--ivory-dim); line-height: 1.5; }
+.rt-sess em { font-style: normal; font-size: 12.5px; color: #6FB7BF; margin-top: 6px; }
+.rt-sess-host { text-align: center; margin-top: 18px; font-size: 14px; color: var(--ivory-dim); }
+.rt-sess-host a, .ev-claim a { color: var(--gold-soft); border-bottom: 1px solid rgba(210, 180, 136, .4); }
+.ev-claim { margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-size: 14px; color: var(--ivory-dim); line-height: 1.6; }
+.ev-claim span { color: var(--ivory); }
+@media (max-width: 760px) { .rt-sess-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 460px) { .rt-sess-grid { grid-template-columns: 1fr; } }

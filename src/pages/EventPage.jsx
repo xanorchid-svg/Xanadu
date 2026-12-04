@@ -80,6 +80,11 @@ export default function EventPage({ id }) {
                 <button type="button" className="cal-chip" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
               </div>
               <p className="ev-note">Reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>
+              {!verified && (
+                <p className="ev-claim iri-border">
+                  <span>Is this yours?</span> <a href="/apply/facilitator">Apply free to claim it</a> and manage it on Xanadu, or <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Please remove: ${e.title}`)}`}>ask us to take it down</a>.
+                </p>
+              )}
             </div>
           </div>
         </div>
