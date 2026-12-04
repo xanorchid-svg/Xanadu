@@ -376,6 +376,7 @@ export default function CalendarPage() {
           <p className="eyebrow center">Now in Nosara, Costa Rica</p>
           <Reveal as="h1" className="display center"><Shimmer>Rituals</Shimmer></Reveal>
           <Rise as="p" className="cal-sub center" delay={0.2}>weaving your xanadu one ritual at a time</Rise>
+          <p className="rt-list-own center"><a href="/share" data-cursor="hover">Hold a ritual? List it free →</a></p>
         </header>
 
         <div className="rt-bar">
@@ -676,7 +677,7 @@ export function CalendarJoin() {
       </Rise>
       <Rise className="closing-actions" delay={0.25}>
         <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu free</Button>
-        <Button href="/apply/facilitator" variant="ghost">Apply free to host</Button>
+        <Button href="/share" variant="ghost">List your ritual free</Button>
       </Rise>
     </section>
   )

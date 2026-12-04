@@ -10,6 +10,7 @@ export default function Footer() {
         </div>
         <div className="footer-col">
           <a href="/rituals">Rituals</a>
+          <a href="/share">List your ritual</a>
           <a href="/path">How the match works</a>
           <a href="/trust">How we verify</a>
           <a href="/living-network">The living network</a>

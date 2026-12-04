@@ -69,6 +69,7 @@ export function OpenToAll() {
               <p className="body">New rituals are added every week.</p>
             )}
             <a href="/rituals" className="deep-link offer-all" data-cursor="hover"><span>See all rituals</span><i>→</i></a>
+            <a href="/share" className="deep-link offer-all" data-cursor="hover"><span>List your ritual free</span><i>→</i></a>
           </Rise>
         </div>
       </div>

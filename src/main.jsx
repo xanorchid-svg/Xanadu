@@ -11,6 +11,7 @@ const LivingNetworkPage = lazy(() => import('./pages/LivingNetworkPage.jsx'))
 const ApplyPage = lazy(() => import('./pages/ApplyPage.jsx'))
 const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'))
 const EventPage = lazy(() => import('./pages/EventPage.jsx'))
+const ShareRitualPage = lazy(() => import('./pages/ShareRitualPage.jsx'))
 const Privacy = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.Terms })))
 import './styles.css'
@@ -31,6 +32,8 @@ const ROUTES = {
   '/events': CalendarPage,
   '/constellation': CalendarPage,
   '/rituals': CalendarPage,
+  '/share': ShareRitualPage,
+  '/list-your-ritual': ShareRitualPage,
   '/privacy': Privacy,
   '/terms': Terms,
 }
@@ -42,7 +45,7 @@ const Page = ROUTES[path] ?? App
 if (!ROUTES[path]) window.history.replaceState(null, '', '/' + window.location.hash)
 if (path === '/creation') window.history.replaceState(null, '', '/story')
 if (['/events', '/calendar', '/constellation'].includes(path)) window.history.replaceState(null, '', '/rituals' + window.location.search)
-const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Rituals', '/events': 'Rituals', '/constellation': 'Rituals', '/rituals': 'Rituals · Nosara' }
+const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Rituals', '/events': 'Rituals', '/constellation': 'Rituals', '/rituals': 'Rituals · Nosara', '/share': 'List your ritual', '/list-your-ritual': 'List your ritual' }
 if (titles[path]) document.title = `${titles[path]} — Xanadu`
 
 ReactDOM.createRoot(document.getElementById('root')).render(
