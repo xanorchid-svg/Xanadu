@@ -7,6 +7,8 @@ import Dropdown from '../components/Dropdown'
 import { FAMILIES, addDays, categoriesOf, classesBetween, contactLink, fmtDay, iso, useEvents, useStudioClasses } from '../lib/events'
 import { spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
+import CalendarViews from '../components/CalendarViews'
+import { SPANS, rangeFor, spanLabel, step } from '../lib/calendarSpan'
 
 const EventMap = lazy(() => import('../components/EventMap'))
 
@@ -37,6 +39,8 @@ export default function CalendarPage() {
   const [view, setView] = useState('List')
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState(null)
+  const [span, setSpan] = useState('Week')
+  const [cursor, setCursor] = useState(today)
 
   const shown = useMemo(() => {
     const [a, b] = windowFor(when, today)
@@ -92,6 +96,26 @@ export default function CalendarPage() {
     return [...by.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([k, l]) => [k, l, byClass.get(k) ?? []])
   }, [shown, pin, when, today, classes])
 
+  // the calendar views: every event that matches the type and search, placed by date
+  const matches = useMemo(() => {
+    const words = q.trim().toLowerCase()
+    return events.filter((e) => {
+      if (!e.start_date) return false
+      if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
+      if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
+      return true
+    })
+  }, [events, types, q])
+  const calClasses = useMemo(() => {
+    if (view !== 'Calendar' || span === 'Month' || !types.length) return []
+    const [a, b] = rangeFor(span, cursor)
+    const words = q.trim().toLowerCase()
+    return classesBetween(studioClasses, a, b)
+      .filter((c) => (c.tags ?? []).some((t) => types.includes(t)))
+      .filter((c) => !words || `${c.title} ${c.studio} ${c.teacher} ${c.venue}`.toLowerCase().includes(words))
+  }, [view, span, cursor, types, q, studioClasses])
+  const atStart = rangeFor(span, cursor)[0] <= rangeFor(span, today)[0]
+
   const label = (k) => k === 'tbc' ? 'Date to be confirmed' : k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
   const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0)
 
@@ -106,7 +130,7 @@ export default function CalendarPage() {
 
         <div className="cal-controls">
           <div className="cal-bar">
-            <Dropdown label="When" value={when} active={when !== 'Coming up'}>
+            {view !== 'Calendar' && <Dropdown label="When" value={when} active={when !== 'Coming up'}>
               {(close) => (
                 <ul className="dd-list">
                   {WHEN.map((w) => (
@@ -114,7 +138,7 @@ export default function CalendarPage() {
                   ))}
                 </ul>
               )}
-            </Dropdown>
+            </Dropdown>}
             <Dropdown label="Type" value={!types.length ? 'Everything' : types.length === 1 ? types[0] : `${types.length} types`} active={types.length > 0} wide>
               {(close) => (
                 <div className="dd-types">
@@ -148,7 +172,7 @@ export default function CalendarPage() {
               )}
             </Dropdown>
             <div className="cal-view" role="group" aria-label="View">
-              {['List', 'Map'].map((v) => (
+              {['List', 'Calendar', 'Map'].map((v) => (
                 <button key={v} type="button" className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => { setView(v); if (v === 'List') setPicked(null) }}>{v}</button>
               ))}
             </div>
@@ -158,6 +182,32 @@ export default function CalendarPage() {
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: cacao, ecstatic dance, Guiones…" />
           </label>
         </div>
+
+        {view === 'Calendar' && (
+          <div className="cv-nav">
+            <div className="cv-step">
+              <button type="button" className="cv-arrow" onClick={() => setCursor((c) => step(span, c, -1))} disabled={atStart} aria-label={`Previous ${span.toLowerCase()}`}>‹</button>
+              <h2 className="cv-label" aria-live="polite">{spanLabel(span, cursor)}</h2>
+              <button type="button" className="cv-arrow" onClick={() => setCursor((c) => step(span, c, 1))} aria-label={`Next ${span.toLowerCase()}`}>›</button>
+              {cursor !== today && <button type="button" className="cal-chip" onClick={() => setCursor(today)}>Today</button>}
+            </div>
+            <div className="cal-view cv-spans" role="group" aria-label="Day, week or month">
+              {SPANS.map((v) => (
+                <button key={v} type="button" className={span === v ? 'is-on' : ''} aria-pressed={span === v} onClick={() => setSpan(v)}>{v}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {view === 'Calendar' && (
+          loading ? <div className="cal-list"><p className="cal-empty">Loading what’s on…</p></div> : (
+            <>
+              <CalendarViews span={span} cursor={cursor} today={today} events={matches} classes={calClasses} renderClass={(c) => <ClassRow key={c.id + c.date} c={c} />}
+                onOpenDay={(d) => { setCursor(d); setSpan('Day') }} />
+              {!types.length && span !== 'Month' && <p className="cal-hint cv-hint">Pick a type like Yoga or Pilates to see the studios’ daily classes too.</p>}
+            </>
+          )
+        )}
 
         {view === 'Map' && (
           <div className="cal-mapwrap">
@@ -173,7 +223,7 @@ export default function CalendarPage() {
           </div>
         )}
 
-        <div className="cal-list" aria-live="polite">
+        {view !== 'Calendar' && <div className="cal-list" aria-live="polite">
           {loading && <p className="cal-empty">Loading what’s on…</p>}
           {!loading && failed && <p className="cal-empty">The calendar didn’t load. Please refresh the page.</p>}
           {!loading && !failed && count === 0 && (
@@ -197,7 +247,7 @@ export default function CalendarPage() {
               )}
             </section>
           ))}
-        </div>
+        </div>}
 
         <CalendarJoin />
       </article>
