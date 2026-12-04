@@ -72,9 +72,12 @@ export default function EventMap({ pins, picked = null, onPick = () => {}, mini 
       if (lastFit.current === fitKey || !m.getSize().y) return
       lastFit.current = fitKey
       // open on the heart of Nosara (Guiones, Pelada, town); farther pins are a pinch away
-      const core = pts.filter(([lat, lng]) => miles(NOSARA_CENTER, { lat, lng }) <= 3.5)
+      // the big map opens close on Guiones, where most studios and rituals are, so the names don't overlap
+      const GUIONES = { lat: 9.9420, lng: -85.6650 }
+      const near = mini ? [] : pts.filter(([lat, lng]) => miles(GUIONES, { lat, lng }) <= 1.4)
+      const core = near.length > 2 ? near : pts.filter(([lat, lng]) => miles(NOSARA_CENTER, { lat, lng }) <= 3.5)
       const use = core.length ? core : pts
-      if (use.length > 1) m.fitBounds(L.latLngBounds(use), { padding: [28, 28], maxZoom: 15 })
+      if (use.length > 1) m.fitBounds(L.latLngBounds(use), { padding: [70, 70], maxZoom: 16 })
       else if (use.length === 1) m.setView(use[0], mini ? 15 : 14)
     }
     refit.current()
