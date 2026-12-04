@@ -1722,3 +1722,13 @@ html.modal-open { overflow: hidden; }
 .rt-place-sub { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13.5px; color: var(--ivory-dim); }
 .rt-place-sub a { color: #6FB7BF; }
 .rt-key { color: #E8BF8A; font-weight: 600; }
+.xmap-me { width: 22px; height: 22px; border-radius: 50%; background: rgba(111, 183, 191, .25); display: grid; place-items: center; animation: rt-pulse-me 2.4s infinite; }
+.xmap-me i { width: 12px; height: 12px; border-radius: 50%; background: #6FB7BF; border: 2px solid #F6F1E8; }
+@keyframes rt-pulse-me { 70% { box-shadow: 0 0 0 12px rgba(111, 183, 191, 0); } 0% { box-shadow: 0 0 0 0 rgba(111, 183, 191, .5); } }
+.rt-me-btn { margin-top: 10px; }
+.rt-ask { max-width: 560px; margin: 16px auto 0; padding: 18px 20px; border-radius: 18px; background: rgba(16, 27, 44, .9); text-align: center; }
+.rt-ask-h { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin-bottom: 6px; }
+.rt-ask-b { font-size: 14px; color: var(--ivory-dim); line-height: 1.6; }
+.rt-ask-a { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.rt-locmsg { text-align: center; font-size: 13.5px; color: var(--ivory-dim); margin-top: 10px; }
+.rr-far { color: #6FB7BF; }

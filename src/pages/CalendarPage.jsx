@@ -5,7 +5,7 @@ import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
 import { FAMILIES, addDays, at, categoriesOf, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
-import { STUDIOS, locate, spotKey, spotOf } from '../lib/places'
+import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
@@ -24,6 +24,11 @@ const CHIPS = [
   { label: 'Kids & nature', family: 'Family & nature' },
 ]
 const DAYS_AHEAD = 14
+const FAR = [1, 3, 5, 10, 25]
+const LOC_KEY = 'xanadu_location_ok'
+const locOk = () => { try { return localStorage.getItem(LOC_KEY) } catch { return null } }
+const setLocOk = (v) => { try { localStorage.setItem(LOC_KEY, v) } catch { /* private mode */ } }
+const fmtMiles = (m) => m < 0.2 ? 'Right here' : `${m < 10 ? m.toFixed(1) : Math.round(m)} mi away`
 const isFree = (e) => /\b(free|gratis|gratuito)\b/i.test(e.price_note ?? '')
 const endOf = (e) => e.end_date || e.start_date
 /** The parts of the day: morning (before 11), midday (11–2), afternoon (2–5), evening (5 on). */
@@ -44,7 +49,8 @@ const seriesKey = (e) => `${(e.title ?? '').toLowerCase().replace(/[^a-z0-9]+/g,
 const weekdayPlural = (d) => `${fmtDay(d, { weekday: 'long' })}s`
 
 /** One ritual as a row: the time big on the left, what and where in the middle, a small picture on the right. */
-function EventRow({ e, day, weekly }) {
+function EventRow({ e, day, weekly, me }) {
+  const spot = me ? spotOf(e) : null
   const verified = !!(e.space_id || e.facilitator_id)
   const t = (e.start_time ?? '').trim().match(/^(\d{1,2}(?::\d{2})?)\s*(am|pm)?/i)
   const running = day && e.start_date < day
@@ -60,6 +66,7 @@ function EventRow({ e, day, weekly }) {
         <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
         <span className="rr-meta">
           {e.price_note && <span>{e.price_note}</span>}
+          {spot && <span className="rr-far">{spot.exact ? '' : '~'}{fmtMiles(miles(me, spot))}</span>}
           {weekly && <em className="rr-badge">Weekly</em>}
           {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge">{`Until ${fmtDay(e.end_date, { month: 'short', day: 'numeric' })}`}</em>}
           {verified && <em className="rr-badge is-verified">Verified host ✦</em>}
@@ -84,7 +91,7 @@ function ClassesFold({ list, open: start = false }) {
 }
 
 /** A day's rituals, in morning, afternoon and evening. */
-function DayBlock({ day, list, classes, title, series, timed, openClasses }) {
+function DayBlock({ day, list, classes, title, series, timed, openClasses, me }) {
   const now = timed ? [] : list.filter((e) => e.start_date < day)
   const rest = list.filter((e) => e.start_date >= day)
   return (
@@ -96,14 +103,14 @@ function DayBlock({ day, list, classes, title, series, timed, openClasses }) {
         return (
           <div key={p} className="rr-part">
             <p className="rr-part-h">{p}</p>
-            {items.map((e) => <EventRow key={e.id} e={e} weekly={series.has(seriesKey(e))} />)}
+            {items.map((e) => <EventRow key={e.id} e={e} me={me} weekly={series.has(seriesKey(e))} />)}
           </div>
         )
       })}
       {now.length > 0 && (
         <div className="rr-part">
           <p className="rr-part-h">Also running</p>
-          {now.map((e) => <EventRow key={e.id} e={e} day={day} />)}
+          {now.map((e) => <EventRow key={e.id} e={e} day={day} me={me} />)}
         </div>
       )}
       <ClassesFold list={classes} open={openClasses} />
@@ -120,6 +127,20 @@ export default function CalendarPage() {
   const [types, setTypes] = useState([])
   const [free, setFree] = useState(false)
   const [times, setTimes] = useState([])
+  const [me, setMe] = useState(null)
+  const [far, setFar] = useState(0) // 0 = any distance
+  const [asking, setAsking] = useState(false)
+  const [locMsg, setLocMsg] = useState('')
+  const locate_ = () => {
+    if (!navigator.geolocation) { setLocMsg('This browser can’t share a location.'); return }
+    setLocMsg('Finding you…')
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setLocOk('yes'); setMe({ lat: p.coords.latitude, lng: p.coords.longitude }); setLocMsg(''); setAsking(false) },
+      () => { setLocMsg('Location is off for this site. You can turn it on in your browser settings.'); setAsking(false) },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
+    )
+  }
+  const wantLocation = () => (locOk() === 'yes' ? locate_() : setAsking(true))
   const [view, setView] = useState('List')
   const [q, setQ] = useState('')
   const [searching, setSearching] = useState(false)
@@ -145,11 +166,12 @@ export default function CalendarPage() {
     return events.filter((e) => {
       if (free && !isFree(e)) return false
       if (times.length && !times.includes(partOf(e))) return false
+      if (far && me) { const s = spotOf(e); if (!s || miles(me, s) > far) return false }
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
       if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
       return true
     })
-  }, [events, types, q, free, times])
+  }, [events, types, q, free, times, far, me])
 
   // anything finished earlier today drops off
   const notOver = (e) => e.start_date !== today || endOf(e) !== today || minutes(e.end_time || e.start_time || '') + (e.end_time ? 0 : 90) > nowMin
@@ -220,7 +242,8 @@ export default function CalendarPage() {
       .filter((c) => !words || `${c.title} ${c.studio} ${c.teacher} ${c.venue}`.toLowerCase().includes(words))
       .filter((c) => !free || isFree(c))
       .filter((c) => !times.length || times.includes(partOf(c)))
-  }, [studioClasses, types, q, a, b, today, free, times])
+      .filter((c) => { if (!far || !me) return true; const s = locate(c.venue ?? '', c.town ?? ''); return s && miles(me, s) <= far })
+  }, [studioClasses, types, q, a, b, today, free, times, far, me])
 
   // the days to list, each with its rituals (regulars too, marked Weekly)
   const days = useMemo(() => {
@@ -250,7 +273,7 @@ export default function CalendarPage() {
     const fam = FAMILIES.find((x) => x.label === f).types
     setTypes((cur) => familyOn(f) ? cur.filter((t) => !fam.includes(t)) : [...new Set([...cur, ...fam])])
   }
-  const reset = () => { setDay('all'); setTypes([]); setFree(false); setTimes([]); setQ(''); setPicked(null) }
+  const reset = () => { setDay('all'); setTypes([]); setFree(false); setTimes([]); setFar(0); setQ(''); setPicked(null) }
   const pickDay = (d) => { setDay(d); setPicked(null); setPicking(false) }
 
   return (
@@ -298,6 +321,18 @@ export default function CalendarPage() {
                 )}
               </Dropdown>
               <button type="button" className={`cal-chip ${free ? 'is-on' : ''}`} aria-pressed={free} onClick={() => setFree((f) => !f)}>Free</button>
+              <Dropdown label="Near me" value={!me ? 'Off' : far ? `${far} mi` : 'Any distance'} active={!!me}>
+                {(close) => (
+                  <ul className="dd-list">
+                    {!me && <li><button type="button" className="dd-item" onClick={() => { close(); wantLocation() }}>Use my location</button></li>}
+                    {me && <li><button type="button" className={`dd-item ${!far ? 'is-on' : ''}`} onClick={() => { setFar(0); close() }}>Any distance</button></li>}
+                    {me && FAR.map((m) => (
+                      <li key={m}><button type="button" className={`dd-item ${far === m ? 'is-on' : ''}`} onClick={() => { setFar(m); close() }}>Within {m} mi</button></li>
+                    ))}
+                    {me && <li><button type="button" className="dd-item" onClick={() => { setMe(null); setFar(0); close() }}>Stop using my location</button></li>}
+                  </ul>
+                )}
+              </Dropdown>
               {CHIPS.map((c) => (
                 <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
               ))}
@@ -352,6 +387,18 @@ export default function CalendarPage() {
           </div>
         </div>
 
+        {asking && (
+          <div className="rt-ask iri-border" role="dialog" aria-label="Use your location">
+            <p className="rt-ask-h">See how far each ritual is from you</p>
+            <p className="rt-ask-b">Xanadu uses your location only on this page, to show distances and what’s near you on the map. It isn’t saved or shared.</p>
+            <div className="rt-ask-a">
+              <button type="button" className="cal-chip is-on" onClick={locate_}>Use my location</button>
+              <button type="button" className="cal-chip" onClick={() => { setLocOk('no'); setAsking(false) }}>Not now</button>
+            </div>
+          </div>
+        )}
+        {locMsg && <p className="rt-locmsg" role="status">{locMsg}</p>}
+
         {picking && (
           <div className="rt-picker">
             <div className="cv-step">
@@ -388,8 +435,9 @@ export default function CalendarPage() {
         {view === 'Map' && (
           <div className="cal-mapwrap">
             <Suspense fallback={<div className="xmap" />}>
-              <EventMap pins={pins} picked={picked} onPick={setPicked} />
+              <EventMap pins={pins} picked={picked} onPick={setPicked} me={me} />
             </Suspense>
+            {!me && <button type="button" className="cal-chip rt-me-btn" onClick={wantLocation}>◉ Show me on the map</button>}
             {pin ? (
               <div className="cal-picked rt-place">
                 <span>
@@ -435,7 +483,7 @@ export default function CalendarPage() {
             )}
 
             {days.map(([k, list, cls]) => (
-              <DayBlock key={k} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
+              <DayBlock key={`${k}-${picked ?? ""}`} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin} me={me} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
             ))}
           </div>
         )}

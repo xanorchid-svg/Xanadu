@@ -9,7 +9,7 @@ import { NOSARA_CENTER, miles } from '../lib/places'
  * (private homes, "address on RSVP") get a soft dashed ring. Tapping a pin calls onPick.
  * mini: one place, no gestures (the event page).
  */
-export default function EventMap({ pins, picked = null, onPick = () => {}, mini = false, className = '' }) {
+export default function EventMap({ pins, picked = null, onPick = () => {}, mini = false, className = '', me = null }) {
   const box = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
@@ -70,6 +70,20 @@ export default function EventMap({ pins, picked = null, onPick = () => {}, mini 
     }
     refit.current()
   }, [pins, picked, fitKey, mini])
+
+  // you are here: a soft glowing dot, and the map widens to include it once
+  const meLayer = useRef(null)
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    if (meLayer.current) { meLayer.current.remove(); meLayer.current = null }
+    if (!me) return
+    meLayer.current = L.marker([me.lat, me.lng], {
+      title: 'You are here', keyboard: false, zIndexOffset: 2000,
+      icon: L.divIcon({ className: '', html: '<div class="xmap-me"><i></i></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+    }).addTo(m)
+    m.panTo([me.lat, me.lng], { animate: true })
+  }, [me])
 
   useEffect(() => {
     const p = pins.find((x) => x.key === picked)
