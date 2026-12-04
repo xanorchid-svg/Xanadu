@@ -1705,3 +1705,4 @@ html.modal-open { overflow: hidden; }
 .cal-hero.is-compact { padding-top: clamp(124px, 17vh, 170px); }
 .rr-time b.rr-on { font-family: var(--sans); font-size: 13px; font-weight: 600; color: #6FB7BF; letter-spacing: .02em; }
 @media (max-width: 760px) { .rt-views { order: -1; margin-left: 0; flex-shrink: 0; } }
+@media (max-width: 760px) { .cal-view.rt-views { display: inline-flex; grid-column: auto; } }
