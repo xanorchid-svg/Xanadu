@@ -1796,3 +1796,4 @@ html.modal-open { overflow: hidden; }
 .rt-mapwrap .rt-place > span { flex-direction: row; }
 .rt-mapwrap .rt-place-name { font-size: 1.2rem; }
 .rt-mapwrap .rt-place-links { gap: 12px; }
+.rt-mapwrap .rt-place { align-items: stretch; }
