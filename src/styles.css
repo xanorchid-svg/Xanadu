@@ -1797,3 +1797,20 @@ html.modal-open { overflow: hidden; }
 .rt-mapwrap .rt-place-name { font-size: 1.2rem; }
 .rt-mapwrap .rt-place-links { gap: 12px; }
 .rt-mapwrap .rt-place { align-items: stretch; }
+
+/* ---------- Retreats ---------- */
+.rt-retreat-chip.is-on { background: #E8BF8A; color: #101B2C; }
+.rr-badge.is-range { color: var(--gold-soft); border-color: rgba(210, 180, 136, .4); }
+.rt-shelf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rt-shelf-all { background: none; border: 0; padding: 0; font: 600 13px var(--sans); color: var(--gold-soft); cursor: pointer; }
+.rc-row { grid-auto-columns: minmax(230px, 270px); }
+.rc { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: rgba(16, 27, 44, .6); transition: transform .3s; }
+.rc:hover { transform: translateY(-2px); }
+.rc-pic { aspect-ratio: 16 / 10; background: rgba(246, 241, 232, .05); display: grid; place-items: center; color: var(--gold); overflow: hidden; }
+.rc-pic img { width: 100%; height: 100%; object-fit: cover; }
+.rc-pic i { font-style: normal; font-size: 22px; }
+.rc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; min-width: 0; }
+.rc-when { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--gold-soft); }
+.rc-title { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.rc-where, .rc-price { font-size: 13px; color: var(--ivory-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }

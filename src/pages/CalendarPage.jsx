@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, addDays, at, categoriesOf, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, addDays, at, categoriesOf, joinMidway, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
@@ -26,6 +26,30 @@ const CHIPS = [
 ]
 const shortName = (t = '') => t.replace(/\s*(Yoga Resort|Nosara|Studio|Centre|Center)\b/gi, '').replace(/\s+·.*$/, '').trim().slice(0, 22)
 const DAYS_AHEAD = 14
+/** A retreat or immersion: tagged as one, or several days you book as a whole. */
+const isRetreat = (e) => categoriesOf(e).has('Retreats') || (!!e.end_date && e.end_date !== e.start_date && !joinMidway(e))
+const nights = (e) => e.end_date && e.end_date !== e.start_date ? Math.round((at(e.end_date) - at(e.start_date)) / 864e5) : 0
+const range = (e) => {
+  if (!e.end_date || e.end_date === e.start_date) return fmtDay(e.start_date, { weekday: 'short', month: 'short', day: 'numeric' })
+  const same = e.start_date.slice(0, 7) === e.end_date.slice(0, 7)
+  return `${fmtDay(e.start_date, { month: 'short', day: 'numeric' })} – ${fmtDay(e.end_date, same ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}`
+}
+
+/** A retreat as a card: the picture first, then the dates and length, what, where and price. */
+function RetreatCard({ e }) {
+  const n = nights(e)
+  return (
+    <a href={`/event/${e.id}`} className="rc iri-border" data-cursor="hover">
+      <span className="rc-pic" aria-hidden="true">{e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
+      <span className="rc-body">
+        <small className="rc-when">{range(e)}{n ? ` · ${n} night${n > 1 ? 's' : ''}` : ''}</small>
+        <b className="rc-title">{e.title}</b>
+        <span className="rc-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
+        {e.price_note && <span className="rc-price">{e.price_note}</span>}
+      </span>
+    </a>
+  )
+}
 const FAR = [1, 3, 5, 10, 25]
 const LOC_KEY = 'xanadu_location_ok'
 const locOk = () => { try { return localStorage.getItem(LOC_KEY) } catch { return null } }
@@ -70,7 +94,7 @@ function EventRow({ e, day, weekly, me }) {
           {e.price_note && <span>{e.price_note}</span>}
           {spot && <span className="rr-far">{spot.exact ? '' : '~'}{fmtMiles(miles(me, spot))}</span>}
           {weekly && <em className="rr-badge">Weekly</em>}
-          {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge">{`Until ${fmtDay(e.end_date, { month: 'short', day: 'numeric' })}`}</em>}
+          {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge is-range">{range(e)}{nights(e) ? ` · ${nights(e)} nights` : ''}</em>}
           {verified && <em className="rr-badge is-verified">Verified host ✦</em>}
         </span>
       </span>
@@ -90,6 +114,19 @@ function ClassesFold({ list, open: start = false }) {
       {open && <ul className="cls-list">{list.map((c) => <ClassRow key={c.id + c.date} c={c} />)}</ul>}
     </div>
   )
+}
+
+/** Every retreat ahead, by the month it begins. */
+function RetreatList({ list }) {
+  if (!list.length) return <p className="cal-empty">No retreats match yet. New ones are added every week.</p>
+  const by = new Map()
+  for (const e of list) { const k = e.start_date.slice(0, 7); by.set(k, [...(by.get(k) ?? []), e]) }
+  return [...by.entries()].map(([k, l]) => (
+    <section key={k} className="cal-day">
+      <h2 className="cal-day-h">{fmtDay(`${k}-01`, { month: 'long', year: 'numeric' })}</h2>
+      <div className="rc-grid">{l.map((e) => <RetreatCard key={e.id} e={e} />)}</div>
+    </section>
+  ))
 }
 
 /** A day's rituals, in morning, afternoon and evening. */
@@ -133,6 +170,7 @@ export default function CalendarPage() {
   const [day, setDay] = useState('all') // 'all' | 'weekend' | a date
   const [types, setTypes] = useState([])
   const [free, setFree] = useState(false)
+  const [retreats, setRetreats] = useState(false)
   const [times, setTimes] = useState([])
   const [me, setMe] = useState(null)
   const [far, setFar] = useState(0) // 0 = any distance
@@ -176,13 +214,14 @@ export default function CalendarPage() {
     const words = q.trim().toLowerCase()
     return events.filter((e) => {
       if (free && !isFree(e)) return false
+      if (retreats && !isRetreat(e)) return false
       if (times.length && !times.includes(partOf(e))) return false
       if (far && me) { const s = spotOf(e); if (!s || miles(me, s) > far) return false }
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
       if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
       return true
     })
-  }, [events, types, q, free, times, far, me])
+  }, [events, types, q, free, times, far, me, retreats])
 
   // anything finished earlier today drops off
   const notOver = (e) => e.start_date !== today || endOf(e) !== today || minutes(e.end_time || e.start_time || '') + (e.end_time ? 0 : 90) > nowMin
@@ -279,6 +318,7 @@ export default function CalendarPage() {
   const shelf = day === 'all' && !pin && !q.trim()
     ? [...series.values()].map((l) => l.find((e) => notOver(e)) ?? l[0]).filter(Boolean).sort((x, y) => x.start_date.localeCompare(y.start_date)).slice(0, 8)
     : []
+  const retreatShelf = day === 'all' && !pin && !q.trim() ? matches.filter((e) => e.start_date >= today && isRetreat(e)).slice(0, 10) : []
   const dayTitle = (k) => k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
   const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0) + shelf.length
   const familyOn = (f) => FAMILIES.find((x) => x.label === f).types.every((t) => types.includes(t))
@@ -286,7 +326,7 @@ export default function CalendarPage() {
     const fam = FAMILIES.find((x) => x.label === f).types
     setTypes((cur) => familyOn(f) ? cur.filter((t) => !fam.includes(t)) : [...new Set([...cur, ...fam])])
   }
-  const reset = () => { setDay('all'); setTypes([]); setFree(false); setTimes([]); setFar(0); setQ(''); setPicked(null) }
+  const reset = () => { setRetreats(false); setDay('all'); setTypes([]); setFree(false); setTimes([]); setFar(0); setQ(''); setPicked(null) }
   const pickDay = (d) => { setDay(d); setPicked(null); setPicking(false) }
 
   return (
@@ -347,6 +387,7 @@ export default function CalendarPage() {
                   </ul>
                 )}
               </Dropdown>
+              <button type="button" className={`cal-chip rt-retreat-chip ${retreats ? 'is-on' : ''}`} aria-pressed={retreats} onClick={() => { setRetreats((x) => !x); setPicked(null) }}>Retreats</button>
               {CHIPS.map((c) => (
                 <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
               ))}
@@ -486,7 +527,21 @@ export default function CalendarPage() {
               </div>
             )}
 
-            {shelf.length > 0 && (
+            {retreats && (
+              <RetreatList list={shown.filter((e) => e.start_date >= today)} />
+            )}
+
+            {!retreats && retreatShelf.length > 0 && (
+              <section className="rt-shelf">
+                <div className="rt-shelf-top">
+                  <h2 className="rt-shelf-h">Retreats</h2>
+                  <button type="button" className="rt-shelf-all" onClick={() => setRetreats(true)}>See all retreats →</button>
+                </div>
+                <div className="rt-shelf-row rc-row">{retreatShelf.map((e) => <RetreatCard key={e.id} e={e} />)}</div>
+              </section>
+            )}
+
+            {!retreats && shelf.length > 0 && (
               <section className="rt-shelf">
                 <h2 className="rt-shelf-h">Every week</h2>
                 <div className="rt-shelf-row">
@@ -502,7 +557,7 @@ export default function CalendarPage() {
               </section>
             )}
 
-            {days.map(([k, list, cls]) => (
+            {!retreats && days.map(([k, list, cls]) => (
               <DayBlock key={`${k}-${picked ?? ""}`} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin} me={me} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
             ))}
           </div>
