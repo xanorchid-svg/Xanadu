@@ -1,7 +1,15 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/event/:id",
+      "destination": "/api/event?id=:id"
+    },
+    {
+      "source": "/rituals",
+      "destination": "/api/event?page=rituals"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],
@@ -49,5 +57,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/event.js": {
+      "includeFiles": "dist/index.html",
+      "maxDuration": 10
+    }
+  }
 }

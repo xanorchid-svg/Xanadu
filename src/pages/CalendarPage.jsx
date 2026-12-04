@@ -15,6 +15,20 @@ const EventMap = lazy(() => import('../components/EventMap'))
 
 export { EventCard }
 
+/** Reads a shared view from the address: ?day=weekend&family=Move,Heal&time=Evening&free=1&retreats=1&view=map&q=cacao */
+function readParams(today) {
+  const p = new URLSearchParams(window.location.search)
+  const list = (k) => (p.get(k) ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  const d = p.get('day') ?? ''
+  const day = d === 'today' ? today : d === 'tomorrow' ? addDays(today, 1) : d === 'weekend' ? 'weekend' : /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today ? d : 'all'
+  const fams = list('family').map((l) => CHIPS.find((c) => c.label.toLowerCase() === l.toLowerCase())?.family ?? FAMILIES.find((f) => f.label.toLowerCase() === l.toLowerCase())?.label).filter(Boolean)
+  const allTypes = FAMILIES.flatMap((f) => f.types)
+  const types = [...new Set([...fams.flatMap((f) => FAMILIES.find((x) => x.label === f).types), ...list('type').filter((t) => allTypes.includes(t))])]
+  const times = list('time').filter((t) => ['Morning', 'Midday', 'Afternoon', 'Evening'].includes(t))
+  const v = (p.get('view') ?? '').toLowerCase()
+  return { day, types, times, free: p.get('free') === '1', retreats: p.get('retreats') === '1', view: v === 'map' ? 'Map' : v === 'week' ? 'Week' : 'List', q: (p.get('q') ?? '').slice(0, 60) }
+}
+
 /** The quick chips: each one is a family of types, in the words people think in. */
 const CHIPS = [
   { label: 'Move', family: 'Move' },
@@ -167,11 +181,13 @@ export default function CalendarPage() {
   const today = useMemo(() => iso(new Date()), [])
   const { events, loading, failed } = useEvents()
   const studioClasses = useStudioClasses()
-  const [day, setDay] = useState('all') // 'all' | 'weekend' | a date
-  const [types, setTypes] = useState([])
-  const [free, setFree] = useState(false)
-  const [retreats, setRetreats] = useState(false)
-  const [times, setTimes] = useState([])
+  // the page's choices live in the address, so a view can be shared ("this weekend · Move")
+  const init = useMemo(() => readParams(today), [today])
+  const [day, setDay] = useState(init.day) // 'all' | 'weekend' | a date
+  const [types, setTypes] = useState(init.types)
+  const [free, setFree] = useState(init.free)
+  const [retreats, setRetreats] = useState(init.retreats)
+  const [times, setTimes] = useState(init.times)
   const [me, setMe] = useState(null)
   const [far, setFar] = useState(0) // 0 = any distance
   const [asking, setAsking] = useState(false)
@@ -190,9 +206,33 @@ export default function CalendarPage() {
     setAsking(true)
     setTimeout(() => document.querySelector('.rt-ask')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60)
   }
-  const [view, setView] = useState('List')
-  const [q, setQ] = useState('')
-  const [searching, setSearching] = useState(false)
+  const [view, setView] = useState(init.view)
+  const [q, setQ] = useState(init.q)
+  useEffect(() => {
+    const p = new URLSearchParams()
+    if (day !== 'all') p.set('day', day === today ? 'today' : day === addDays(today, 1) ? 'tomorrow' : day)
+    const fams = FAMILIES.filter((f) => f.types.every((t) => types.includes(t)))
+    const famTypes = new Set(fams.flatMap((f) => f.types))
+    if (fams.length) p.set('family', fams.map((f) => CHIPS.find((c) => c.family === f.label)?.label ?? f.label).join(','))
+    const loose = types.filter((t) => !famTypes.has(t))
+    if (loose.length) p.set('type', loose.join(','))
+    if (times.length) p.set('time', times.join(','))
+    if (free) p.set('free', '1')
+    if (retreats) p.set('retreats', '1')
+    if (view !== 'List') p.set('view', view.toLowerCase())
+    if (q.trim()) p.set('q', q.trim())
+    const next = `${window.location.pathname}${p.toString() ? `?${p}` : ''}`
+    if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, '', next)
+  }, [day, types, times, free, retreats, view, q, today])
+  const [searching, setSearching] = useState(!!init.q)
+  const [viewCopied, setViewCopied] = useState(false)
+  const shareView = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: 'Rituals in Nosara · Xanadu', url })
+      else { await navigator.clipboard.writeText(url); setViewCopied(true); setTimeout(() => setViewCopied(false), 2000) }
+    } catch { /* closed */ }
+  }
   const [picking, setPicking] = useState(false)
   const [pickMonth, setPickMonth] = useState(today)
   const [picked, setPicked] = useState(null)
@@ -426,6 +466,7 @@ export default function CalendarPage() {
               <button type="button" className={`cal-chip rt-icon ${searching || q ? 'is-on' : ''}`} aria-label="Search" aria-expanded={searching} onClick={() => setSearching((s) => !s)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
               </button>
+              <button type="button" className="cal-chip rt-share" onClick={shareView}>{viewCopied ? 'Link copied' : 'Share this view'}</button>
               <div className="cal-view rt-views" role="group" aria-label="View">
                 {['List', 'Week', 'Map'].map((v) => (
                   <button key={v} type="button" className={`${view === v ? 'is-on' : ''} ${v === 'Week' ? 'rt-week-btn' : ''}`} aria-pressed={view === v} onClick={() => { setView(v); setPicked(null) }}>{v}</button>

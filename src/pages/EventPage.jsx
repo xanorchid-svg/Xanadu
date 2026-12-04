@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import Shell from '../components/Shell'
 import Button from '../components/Button'
 import { openJoin } from '../lib/joinModal'
-import { categoriesOf, contactLink, safeLink, timeRange, useEvent, whenText } from '../lib/events'
+import { categoriesOf, contactLink, downloadIcs, googleCalendarUrl, logClick, safeLink, timeRange, useEvent, whenText } from '../lib/events'
 import { CalendarJoin } from './CalendarPage'
 import { spotKey, spotOf } from '../lib/places'
 
@@ -12,6 +12,7 @@ const EventMap = lazy(() => import('../components/EventMap'))
 export default function EventPage({ id }) {
   const { event: e, loading } = useEvent(id)
   const [copied, setCopied] = useState(false)
+  const [calOpen, setCalOpen] = useState(false)
 
   useEffect(() => {
     if (!e) return
@@ -21,7 +22,8 @@ export default function EventPage({ id }) {
   }, [e])
 
   const share = async () => {
-    const url = window.location.href
+    logClick(e.id, 'share')
+    const url = `${window.location.origin}/event/${e.id}`
     try {
       if (navigator.share) await navigator.share({ title: e.title, url })
       else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000) }
@@ -46,6 +48,10 @@ export default function EventPage({ id }) {
   const verified = !!(e.space_id || e.facilitator_id)
   const types = [...categoriesOf(e)]
   const spot = spotOf(e)
+  const pageUrl = `${window.location.origin}/event/${e.id}`
+  const contactKind = !contact ? '' : contact.href.startsWith('mailto:') ? 'email' : contact.href.includes('instagram') ? 'instagram' : 'whatsapp'
+  const directions = spot ? `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}` : ''
+  const save = () => { logClick(e.id, 'save'); openJoin() }
 
   return (
     <Shell>
@@ -74,12 +80,25 @@ export default function EventPage({ id }) {
                 </div>
               )}
               <div className="ev-actions">
-                <Button onClick={openJoin} aria-haspopup="dialog">I’m going</Button>
-                {contact && <Button href={contact.href} variant="ghost" target="_blank">{contact.label}</Button>}
-                {link && <Button href={link} variant="ghost" target="_blank">Host’s page</Button>}
+                {contact && <Button href={contact.href} target="_blank" onClick={() => logClick(e.id, contactKind)}>{contact.label}</Button>}
+                {!contact && <Button onClick={() => { logClick(e.id, 'going'); openJoin() }} aria-haspopup="dialog">I’m going</Button>}
+                {directions && <Button href={directions} variant="ghost" target="_blank" onClick={() => logClick(e.id, 'directions')}>Directions</Button>}
+                <div className="ev-cal">
+                  <Button variant="ghost" onClick={() => setCalOpen((o) => !o)} aria-expanded={calOpen}>Add to calendar</Button>
+                  {calOpen && (
+                    <div className="ev-cal-menu" role="menu">
+                      <a role="menuitem" href={googleCalendarUrl(e, pageUrl)} target="_blank" rel="noopener" onClick={() => { logClick(e.id, 'calendar'); setCalOpen(false) }}>Google Calendar</a>
+                      <button role="menuitem" type="button" onClick={() => { logClick(e.id, 'calendar'); downloadIcs(e, pageUrl); setCalOpen(false) }}>Apple, Outlook or other (.ics)</button>
+                    </div>
+                  )}
+                </div>
+                {link && <Button href={link} variant="ghost" target="_blank" onClick={() => logClick(e.id, 'link')}>Host’s page</Button>}
                 <button type="button" className="cal-chip" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
+                <button type="button" className="cal-chip ev-save" onClick={save} aria-haspopup="dialog" aria-label="Save this ritual">♡ Save</button>
+                {contact && <button type="button" className="cal-chip" onClick={() => { logClick(e.id, 'going'); openJoin() }} aria-haspopup="dialog">I’m going</button>}
               </div>
-              <p className="ev-note">Reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>
+              <p className="ev-note">Saving, reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>
+              <p className="ev-note">Something wrong with this listing? <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Listing: ${e.title}`)}`}>Tell us</a> and we’ll fix it.</p>
               {!verified && (
                 <p className="ev-claim iri-border">
                   <span>Is this yours?</span> <a href="/apply/facilitator">Apply free to claim it</a> and manage it on Xanadu, or <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Please remove: ${e.title}`)}`}>ask us to take it down</a>.
@@ -87,6 +106,13 @@ export default function EventPage({ id }) {
               )}
             </div>
           </div>
+        </div>
+        <div className="ev-sticky" role="group" aria-label="Quick actions">
+          {contact ? <a className="ev-sticky-main" href={contact.href} target="_blank" rel="noopener" onClick={() => logClick(e.id, contactKind)}>{contact.label}</a>
+            : <button type="button" className="ev-sticky-main" onClick={() => { logClick(e.id, 'going'); openJoin() }}>I’m going</button>}
+          {directions && <a href={directions} target="_blank" rel="noopener" onClick={() => logClick(e.id, 'directions')} aria-label="Directions">Map</a>}
+          <a href={googleCalendarUrl(e, pageUrl)} target="_blank" rel="noopener" onClick={() => logClick(e.id, 'calendar')} aria-label="Add to Google Calendar">+ Cal</a>
+          <button type="button" onClick={save} aria-label="Save">♡</button>
         </div>
         <CalendarJoin />
       </article>
