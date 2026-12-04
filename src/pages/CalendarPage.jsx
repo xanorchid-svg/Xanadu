@@ -508,7 +508,7 @@ export default function CalendarPage() {
           </div>
         )}
 
-        <SessionsTeaser />
+        {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
         <CalendarJoin />
       </article>
     </Shell>
@@ -524,6 +524,7 @@ const SESSIONS = [
   { label: 'Private classes', blurb: 'Private yoga, surf, aerial, Spanish, music' },
   { label: 'Women’s health', blurb: 'Doulas, birth and postpartum support' },
 ]
+// eslint-disable-next-line no-unused-vars
 function SessionsTeaser() {
   return (
     <section className="rt-sessions">
