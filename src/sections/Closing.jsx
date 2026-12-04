@@ -11,7 +11,7 @@ export default function Closing() {
         <Reveal className="display huge center">Xanadu begins<br />with <Shimmer>you</Shimmer>.</Reveal>
         <Rise as="p" className="closing-sub" delay={0.15}>Come as you are. Grow together.</Rise>
         <Rise className="closing-actions" delay={0.25}>
-          <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu</Button>
+          <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu free</Button>
         </Rise>
       </div>
     </section>

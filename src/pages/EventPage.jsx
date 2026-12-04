@@ -79,7 +79,7 @@ export default function EventPage({ id }) {
                 {link && <Button href={link} variant="ghost" target="_blank">Host’s page</Button>}
                 <button type="button" className="cal-chip" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
               </div>
-              <p className="ev-note">“I’m going” and who’s going are for members: joining is free. Booking and payment happen with the host.</p>
+              <p className="ev-note">Reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>
             </div>
           </div>
         </div>

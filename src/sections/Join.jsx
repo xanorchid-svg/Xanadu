@@ -34,13 +34,13 @@ export default function Join() {
     <section id="join" className="join">
       <div className="wrap join-grid">
         <div className="join-copy">
-          <p className="eyebrow">The waitlist</p>
+          <p className="eyebrow">Free to join</p>
           <Reveal className="display">Be first through <Shimmer>the door</Shimmer>.</Reveal>
           <Rise as="p" className="body">
-            Your account is free. Create it now with the stay you dream of, and as the doors open you'll see who's going, chat with the community, find one-on-one sessions and read reviews. We'll write to you when it's your turn.
+            Signing up is free. Create your account now with the stay you dream of, and as the doors open you'll read reviews, see who's going, chat with the community and find one-on-one sessions. We'll write to you when it's your turn.
           </Rise>
           <Rise as="p" className="join-hosts" delay={0.15}>
-            Hold a space or guide others? <a className="text-link" href={LINKS.container}>Apply as a Container</a> or <a className="text-link" href={LINKS.facilitator}>a Facilitator</a>.
+            Hold a space or guide others? Applying is free too: <a className="text-link" href={LINKS.container}>apply as a Container</a> or <a className="text-link" href={LINKS.facilitator}>a Facilitator</a>.
           </Rise>
         </div>
 
@@ -91,7 +91,7 @@ export default function Join() {
                 <textarea rows={3} value={form.seeking} onChange={set('seeking')} placeholder="A feeling, a shift, a remembering…" />
               </label>
               <button type="submit" className="btn btn-pearl join-submit" disabled={state === 'sending'} data-cursor="hover">
-                <span className="btn-label">{state === 'sending' ? 'Sending…' : 'Join the waitlist'}</span>
+                <span className="btn-label">{state === 'sending' ? 'Sending…' : 'Sign up free'}</span>
               </button>
               {error && <p className="join-error" role="alert">{error}</p>}
               <p className="join-fine">We'll only write when it matters. <a href={LINKS.terms}>Terms</a> · <a href={LINKS.privacy}>Privacy</a></p>

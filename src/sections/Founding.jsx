@@ -16,11 +16,11 @@ export default function Founding() {
               We begin with the people and places we <Shimmer>already trust</Shimmer>.
             </Reveal>
             <Rise as="p" className="body">
-              A founding circle of spaces and guides, gathered by hand. When the circle feels complete, we open Xanadu to Seekers. Not before.
+              A founding circle of spaces and guides, gathered by hand. Applying is free, and every application is reviewed personally. When the circle feels complete, we open Xanadu to Seekers. Not before.
             </Rise>
             <Rise className="origin-actions" delay={0.1}>
-              <Button href={LINKS.container}>Apply as a Container</Button>
-              <Button href={LINKS.facilitator} variant="ghost">Apply as a Facilitator</Button>
+              <Button href={LINKS.container}>Apply free as a Container</Button>
+              <Button href={LINKS.facilitator} variant="ghost">Apply free as a Facilitator</Button>
               <a href="/origin" className="deep-link" data-cursor="hover"><span>Read the Origin</span><i>→</i></a>
             </Rise>
           </div>

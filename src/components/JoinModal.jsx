@@ -10,9 +10,9 @@ import GoogleJoin from './GoogleJoin'
 import { getLenis } from '../lib/scroll'
 
 const ROLES = [
-  { kind: 'seeker', role: 'Seeker', line: 'I am looking for a place, a practice, a way of living.', cta: 'Join the waitlist', hues: ['#B58BE0', '#E09AC4', '#8F9BE6'] },
-  { kind: 'container', role: 'Container', line: 'I hold a retreat space, a village or land with community.', cta: 'Apply to the founding circle', href: LINKS.container, hues: ['#9DBB7A', '#6FB7BF', '#E8BF8A'] },
-  { kind: 'facilitator', role: 'Facilitator', line: 'I guide retreats, trainings and classes.', cta: 'Apply to the founding circle', href: LINKS.facilitator, hues: ['#E8BF8A', '#E09AC4', '#6FB7BF'] },
+  { kind: 'seeker', role: 'Seeker', line: 'I am looking for a place, a practice, a way of living.', cta: 'Sign up free', hues: ['#B58BE0', '#E09AC4', '#8F9BE6'] },
+  { kind: 'container', role: 'Container', line: 'I hold a retreat space, a village or land with community.', cta: 'Apply free', href: LINKS.container, hues: ['#9DBB7A', '#6FB7BF', '#E8BF8A'] },
+  { kind: 'facilitator', role: 'Facilitator', line: 'I guide retreats, trainings and classes.', cta: 'Apply free', href: LINKS.facilitator, hues: ['#E8BF8A', '#E09AC4', '#6FB7BF'] },
 ]
 
 const SEEN = 'xanadu_join_seen'
@@ -142,7 +142,7 @@ export default function JoinModal({ auto = false }) {
         {step === 'seeker' && (
           <form className="jm-form" onSubmit={submit}>
             <h2 id="jm-title" className="jm-title">Be first <Shimmer>through the door</Shimmer></h2>
-            <p className="jm-sub">Create your Xanadu account. Seekers enter when the founding circle is complete, and we'll write when the doors open.</p>
+            <p className="jm-sub">Create your free Xanadu account. Seekers enter when the founding circle is complete, and we'll write when the doors open.</p>
             <input className="hp-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.trap} onChange={(e) => setForm({ ...form, trap: e.target.value })} />
             <GoogleJoin intention={intention} stay={stay} source="join-modal" onError={setError} />
             <label className="field">
@@ -159,7 +159,7 @@ export default function JoinModal({ auto = false }) {
             </label>
             {describeStay(stay) && <p className="jm-stay">Your stay: {describeStay(stay)}</p>}
             <button type="submit" className="btn btn-pearl jm-submit" disabled={state === 'sending'}>
-              <span className="btn-label">{state === 'sending' ? 'Sending…' : 'Join the waitlist'}</span>
+              <span className="btn-label">{state === 'sending' ? 'Sending…' : 'Sign up free'}</span>
             </button>
             {error && <p className="join-error" role="alert">{error}</p>}
             <p className="join-fine">By joining you agree to the <a href={LINKS.terms}>Terms</a> and <a href={LINKS.privacy}>Privacy</a>.</p>

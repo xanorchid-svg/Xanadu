@@ -18,9 +18,16 @@ const MEMBER = [
   { t: 'See who’s going', d: 'Say you’re going to a ritual and see who else will be there.', c: ['#E09AC4', '#B58BE0'] },
   { t: 'Chat with the community', d: 'Talk with the people going, and meet the community near you before you arrive.', c: ['#6FB7BF', '#8F9BE6'] },
   { t: 'One-on-one sessions', d: 'Private sessions with personally reviewed guides: bodywork, massage, somatic therapy, coaching and healing.', c: ['#9DBB7A', '#6FB7BF'] },
-  { t: 'Reviews', d: 'Read what people who went really thought of a guide, a space or a ritual, and share your own.', c: ['#E8BF8A', '#E09AC4'] },
+  { t: 'Reviews', d: 'Reviews are for members. Sign up free to read what people who went really thought of a guide, a space or a ritual, and to share your own.', c: ['#E8BF8A', '#E09AC4'] },
   { t: 'Matched to you', d: 'Tell us your stay and we’ll match you to the spaces, guides and rituals that fit.', c: ['#B58BE0', '#E8BF8A'] },
   { t: 'Message hosts', d: 'Ask a space or a guide anything, all in one place.', c: ['#8F9BE6', '#9DBB7A'] },
+]
+
+/** Three ways in, all free. */
+const DOORS = [
+  { role: 'Seeker', line: 'Looking for a ritual, a practice, a place or a way of living.', cta: 'Sign up free' },
+  { role: 'Container', line: 'You hold a retreat space, a studio, a village or land with community.', cta: 'Apply free', href: LINKS.container },
+  { role: 'Facilitator', line: 'You guide sessions, classes, retreats or trainings.', cta: 'Apply free', href: LINKS.facilitator },
 ]
 
 /** Open to everyone: what's on now, with no sign-up. */
@@ -77,7 +84,7 @@ export function Members() {
         <p className="eyebrow center">With a free account</p>
         <Reveal className="display center">Come <Shimmer>closer</Shimmer>.</Reveal>
         <Rise as="p" className="body center narrow">
-          Join Xanadu free to say you’re going, see who else is, message the community and find sessions like bodywork and guidance.
+          Signing up is free. Join Xanadu to read reviews, say you’re going, see who else is, message the community and find sessions like bodywork and guidance.
         </Rise>
         <div className="perk-row">
           {MEMBER.map((m, i) => (
@@ -88,11 +95,17 @@ export function Members() {
             </Rise>
           ))}
         </div>
-        <Rise className="closing-actions" delay={0.2}>
-          <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu free</Button>
-          <Button href={LINKS.facilitator} variant="ghost">Host with us</Button>
-        </Rise>
-        <p className="offer-fine">Free to join. Seekers come in as the doors open, and your account holds your place.</p>
+        <div className="free-doors">
+          {DOORS.map((d, i) => (
+            <Rise key={d.role} className="free-door iri-border" delay={0.1 + i * 0.08}>
+              <span className="free-badge">Free</span>
+              <p className="free-role">{d.role}</p>
+              <p className="free-line">{d.line}</p>
+              {d.href ? <Button href={d.href} variant={i ? 'ghost' : 'pearl'}>{d.cta}</Button> : <Button onClick={openJoin} aria-haspopup="dialog">{d.cta}</Button>}
+            </Rise>
+          ))}
+        </div>
+        <p className="offer-fine">No fees to join or apply. Seekers come in as the doors open, and your account holds your place. Every Container and Facilitator is personally reviewed.</p>
       </div>
     </section>
   )

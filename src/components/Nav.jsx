@@ -50,7 +50,7 @@ export default function Nav({ home = true }) {
         ))}
       </nav>
       <a href="/rituals" className={`nav-cal ${here('/rituals') ? 'is-here' : ''}`} aria-current={here('/rituals') ? 'page' : undefined} data-cursor="hover">Rituals</a>
-      <Button className="nav-cta" onClick={openJoin} aria-haspopup="dialog">Join Xanadu</Button>
+      <Button className="nav-cta" onClick={openJoin} aria-haspopup="dialog">Join free</Button>
       <div className="nav-progress"><div ref={barRef} className="nav-progress-bar" /></div>
     </header>
   )
