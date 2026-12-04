@@ -1750,3 +1750,7 @@ html.modal-open { overflow: hidden; }
 .ev-claim span { color: var(--ivory); }
 @media (max-width: 760px) { .rt-sess-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 460px) { .rt-sess-grid { grid-template-columns: 1fr; } }
+.rt-chips .dd { flex-shrink: 0; }
+.rt-chips .dd-btn { white-space: nowrap; }
+.rt-chips .dd-label { white-space: nowrap; }
+.rt-chips .dd-value { max-width: none; }

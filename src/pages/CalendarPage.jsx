@@ -146,7 +146,11 @@ export default function CalendarPage() {
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
     )
   }
-  const wantLocation = () => (locOk() === 'yes' ? locate_() : setAsking(true))
+  const wantLocation = () => {
+    if (locOk() === 'yes') return locate_()
+    setAsking(true)
+    setTimeout(() => document.querySelector('.rt-ask')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60)
+  }
   const [view, setView] = useState('List')
   const [q, setQ] = useState('')
   const [searching, setSearching] = useState(false)
