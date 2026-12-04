@@ -26,13 +26,19 @@ const CHIPS = [
 const DAYS_AHEAD = 14
 const isFree = (e) => /\b(free|gratis|gratuito)\b/i.test(e.price_note ?? '')
 const endOf = (e) => e.end_date || e.start_date
-/** Morning, afternoon or evening, from the start time. */
+/** The parts of the day: morning (before 11), midday (11–2), afternoon (2–5), evening (5 on). */
+const TIMES = [
+  { label: 'Morning', hint: 'Before 11 am' },
+  { label: 'Midday', hint: '11 am – 2 pm' },
+  { label: 'Afternoon', hint: '2 – 5 pm' },
+  { label: 'Evening', hint: 'From 5 pm' },
+]
 const partOf = (e) => {
   const m = minutes(e.start_time ?? '')
   if (m >= 24 * 60) return 'Time to be confirmed'
-  return m < 12 * 60 ? 'Morning' : m < 17 * 60 ? 'Afternoon' : 'Evening'
+  return m < 11 * 60 ? 'Morning' : m < 14 * 60 ? 'Midday' : m < 17 * 60 ? 'Afternoon' : 'Evening'
 }
-const PARTS = ['Morning', 'Afternoon', 'Evening', 'Time to be confirmed']
+const PARTS = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Time to be confirmed']
 /** The same ritual on more than one date: a weekly or regular gathering. */
 const seriesKey = (e) => `${(e.title ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}|${(e.venue ?? '').toLowerCase().slice(0, 12)}`
 const weekdayPlural = (d) => `${fmtDay(d, { weekday: 'long' })}s`
@@ -78,8 +84,8 @@ function ClassesFold({ list }) {
 }
 
 /** A day's rituals, in morning, afternoon and evening. */
-function DayBlock({ day, list, classes, title, series }) {
-  const now = list.filter((e) => e.start_date < day)
+function DayBlock({ day, list, classes, title, series, timed }) {
+  const now = timed ? [] : list.filter((e) => e.start_date < day)
   const rest = list.filter((e) => e.start_date >= day)
   return (
     <section className="cal-day">
@@ -113,6 +119,7 @@ export default function CalendarPage() {
   const [day, setDay] = useState('all') // 'all' | 'weekend' | a date
   const [types, setTypes] = useState([])
   const [free, setFree] = useState(false)
+  const [times, setTimes] = useState([])
   const [view, setView] = useState('List')
   const [q, setQ] = useState('')
   const [searching, setSearching] = useState(false)
@@ -137,11 +144,12 @@ export default function CalendarPage() {
     const words = q.trim().toLowerCase()
     return events.filter((e) => {
       if (free && !isFree(e)) return false
+      if (times.length && !times.includes(partOf(e))) return false
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
       if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
       return true
     })
-  }, [events, types, q, free])
+  }, [events, types, q, free, times])
 
   // anything finished earlier today drops off
   const notOver = (e) => e.start_date !== today || endOf(e) !== today || minutes(e.end_time || e.start_time || '') + (e.end_time ? 0 : 90) > nowMin
@@ -189,7 +197,8 @@ export default function CalendarPage() {
       .filter((c) => !types.length || (c.tags ?? []).some((t) => types.includes(t)))
       .filter((c) => !words || `${c.title} ${c.studio} ${c.teacher} ${c.venue}`.toLowerCase().includes(words))
       .filter((c) => !free || isFree(c))
-  }, [studioClasses, types, q, a, b, today, free])
+      .filter((c) => !times.length || times.includes(partOf(c)))
+  }, [studioClasses, types, q, a, b, today, free, times])
 
   // the days to list, each with its rituals (regulars too, marked Weekly)
   const days = useMemo(() => {
@@ -217,7 +226,7 @@ export default function CalendarPage() {
     const fam = FAMILIES.find((x) => x.label === f).types
     setTypes((cur) => familyOn(f) ? cur.filter((t) => !fam.includes(t)) : [...new Set([...cur, ...fam])])
   }
-  const reset = () => { setDay('all'); setTypes([]); setFree(false); setQ(''); setPicked(null) }
+  const reset = () => { setDay('all'); setTypes([]); setFree(false); setTimes([]); setQ(''); setPicked(null) }
   const pickDay = (d) => { setDay(d); setPicked(null); setPicking(false) }
 
   return (
@@ -247,6 +256,23 @@ export default function CalendarPage() {
             </div>
 
             <div className="rt-chips">
+              <Dropdown label="Time" value={!times.length ? 'Any' : times.length === 1 ? times[0] : `${times.length} times`} active={times.length > 0}>
+                {(close) => (
+                  <ul className="dd-list">
+                    <li><button type="button" className={`dd-item ${!times.length ? 'is-on' : ''}`} onClick={() => { setTimes([]); close() }}>Any time</button></li>
+                    {TIMES.map((t) => {
+                      const on = times.includes(t.label)
+                      return (
+                        <li key={t.label}>
+                          <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTimes((cur) => on ? cur.filter((x) => x !== t.label) : [...cur, t.label])}>
+                            <i aria-hidden="true">{on ? '✓' : ''}</i>{t.label}<small className="dd-hint">{t.hint}</small>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </Dropdown>
               <button type="button" className={`cal-chip ${free ? 'is-on' : ''}`} aria-pressed={free} onClick={() => setFree((f) => !f)}>Free</button>
               {CHIPS.map((c) => (
                 <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
@@ -377,7 +403,7 @@ export default function CalendarPage() {
             )}
 
             {days.map(([k, list, cls]) => (
-              <DayBlock key={k} day={k} list={list} classes={cls} series={series} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
+              <DayBlock key={k} day={k} list={list} classes={cls} series={series} timed={times.length > 0} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
             ))}
           </div>
         )}

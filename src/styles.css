@@ -1712,3 +1712,5 @@ html.modal-open { overflow: hidden; }
   .rr { grid-template-columns: 50px 60px minmax(0, 1fr); gap: 10px; }
   .rr-pic { width: 60px; height: 60px; }
 }
+.dd-hint { margin-left: auto; padding-left: 14px; font-size: 12px; color: var(--ivory-dim); }
+.dd-item.is-on .dd-hint { color: inherit; opacity: .75; }
