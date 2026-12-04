@@ -1623,3 +1623,8 @@ html.modal-open { overflow: hidden; }
   .cv-dots { display: flex; }
   .cv-nav { justify-content: center; }
 }
+@media (max-width: 640px) {
+  .cal-view:not(.cv-spans) { grid-template-columns: repeat(3, 1fr); }
+  .cal-view.cv-spans { display: inline-flex; grid-column: auto; }
+  .cv-spans button { padding: 6px 14px; }
+}
