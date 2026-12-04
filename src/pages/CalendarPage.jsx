@@ -524,7 +524,6 @@ const SESSIONS = [
   { label: 'Private classes', blurb: 'Private yoga, surf, aerial, Spanish, music' },
   { label: 'Women’s health', blurb: 'Doulas, birth and postpartum support' },
 ]
-// eslint-disable-next-line no-unused-vars
 function SessionsTeaser() {
   return (
     <section className="rt-sessions">
