@@ -48,6 +48,7 @@ function EventRow({ e, day, weekly }) {
         {running ? <><b className="rr-on">Ongoing</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
           : t ? <><b>{t[1]}</b><small>{(t[2] ?? '').toLowerCase()}</small></> : <small>Time tbc</small>}
       </span>
+      <span className="rr-pic" aria-hidden="true">{e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
       <span className="rr-body">
         <span className="rr-title">{e.title}</span>
         <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
@@ -58,7 +59,6 @@ function EventRow({ e, day, weekly }) {
           {verified && <em className="rr-badge is-verified">Verified host ✦</em>}
         </span>
       </span>
-      <span className="rr-pic" aria-hidden="true">{e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
     </a>
   )
 }
@@ -191,13 +191,11 @@ export default function CalendarPage() {
       .filter((c) => !free || isFree(c))
   }, [studioClasses, types, q, a, b, today, free])
 
-  // the days to list, each with its rituals; on Upcoming the regulars move to the shelf
+  // the days to list, each with its rituals (regulars too, marked Weekly)
   const days = useMemo(() => {
     const list = pin ? shown.filter((e) => { const s = spotOf(e); return s && spotKey(s) === pin.key }) : shown
-    const shelf = day === 'all' && !pin && !q.trim()
     const by = new Map()
     for (const e of list) {
-      if (shelf && series.has(seriesKey(e))) continue
       const k = e.start_date < a ? a : e.start_date
       if (!by.has(k)) by.set(k, [])
       by.get(k).push(e)
@@ -207,7 +205,7 @@ export default function CalendarPage() {
     for (const c of classes) { if (!cls.has(c.date)) cls.set(c.date, []); cls.get(c.date).push(c) }
     if (day === 'all' && !pin) for (const k of cls.keys()) if (k <= addDays(today, 6) && !by.has(k)) by.set(k, [])
     return [...by.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([k, l]) => [k, l, pin ? [] : (cls.get(k) ?? [])])
-  }, [shown, pin, day, a, b, series, classes, today, q])
+  }, [shown, pin, day, a, b, classes, today])
 
   const shelf = day === 'all' && !pin && !q.trim()
     ? [...series.values()].map((l) => l.find((e) => notOver(e)) ?? l[0]).filter(Boolean).sort((x, y) => x.start_date.localeCompare(y.start_date)).slice(0, 8)

@@ -1706,3 +1706,9 @@ html.modal-open { overflow: hidden; }
 .rr-time b.rr-on { font-family: var(--sans); font-size: 13px; font-weight: 600; color: #6FB7BF; letter-spacing: .02em; }
 @media (max-width: 760px) { .rt-views { order: -1; margin-left: 0; flex-shrink: 0; } }
 @media (max-width: 760px) { .cal-view.rt-views { display: inline-flex; grid-column: auto; } }
+.rr { grid-template-columns: 64px 72px minmax(0, 1fr); }
+.rr-pic { width: 72px; height: 72px; }
+@media (max-width: 760px) {
+  .rr { grid-template-columns: 50px 60px minmax(0, 1fr); gap: 10px; }
+  .rr-pic { width: 60px; height: 60px; }
+}
