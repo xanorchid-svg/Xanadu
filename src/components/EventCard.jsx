@@ -9,7 +9,7 @@ export default function EventCard({ e, showDate = false }) {
   return (
     <a href={`/event/${e.id}`} className="cal-card" data-cursor="hover">
       <div className="cal-thumb">
-        {e.photo_url ? <img src={thumb(e.photo_url, 200)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">✦</span>}
+        {e.photo_url ? <img src={thumb(e.photo_url, 300)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">✦</span>}
       </div>
       <div className="cal-card-body">
         <p className="cal-time">{[day, timeRange(e) || (day ? '' : 'Time to be confirmed')].filter(Boolean).join(' · ')}{e.end_date && e.end_date !== e.start_date ? ` · until ${fmtDay(e.end_date, { month: 'short', day: 'numeric' })}` : ''}</p>

@@ -49,12 +49,52 @@ const range = (e) => {
   return `${fmtDay(e.start_date, { month: 'short', day: 'numeric' })} – ${fmtDay(e.end_date, same ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}`
 }
 
+/**
+ * A flyer as a small picture: portrait, showing the top of the flyer (where the name usually is), sharp on phones.
+ * Tapping it opens the whole flyer, readable, without leaving the list.
+ */
+function FlyerThumb({ e, className, width, contain = false }) {
+  if (!e.photo_url) return <span className={className} aria-hidden="true"><i>✦</i></span>
+  const open = (ev) => { ev.preventDefault(); ev.stopPropagation(); window.dispatchEvent(new CustomEvent('xanadu:flyer', { detail: { src: e.photo_url, title: e.title, id: e.id } })) }
+  const fallback = (ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }
+  return (
+    <span className={`${className} ${contain ? 'is-contain' : ''}`} role="button" tabIndex={0} aria-label={`See the flyer for ${e.title}`}
+      onClick={open} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') open(ev) }}>
+      {contain && <img className="pic-bg" src={thumb(e.photo_url, 120)} alt="" aria-hidden="true" onError={fallback} />}
+      <img src={thumb(e.photo_url, width)} alt="" loading="lazy" decoding="async" onError={fallback} />
+      <em className="pic-zoom" aria-hidden="true">⤢</em>
+    </span>
+  )
+}
+
+/** The whole flyer, on top of the page. */
+function FlyerView() {
+  const [f, setF] = useState(null)
+  useEffect(() => {
+    const on = (ev) => setF(ev.detail)
+    const esc = (ev) => { if (ev.key === 'Escape') setF(null) }
+    window.addEventListener('xanadu:flyer', on)
+    window.addEventListener('keydown', esc)
+    return () => { window.removeEventListener('xanadu:flyer', on); window.removeEventListener('keydown', esc) }
+  }, [])
+  if (!f) return null
+  return (
+    <div className="flyer-view" data-lenis-prevent role="dialog" aria-label={`Flyer for ${f.title}`} onClick={() => setF(null)}>
+      <img src={thumb(f.src, 1200)} onError={(ev) => { if (ev.currentTarget.src !== f.src) ev.currentTarget.src = f.src }} alt={`Flyer for ${f.title}`} onClick={(ev) => ev.stopPropagation()} />
+      <div className="flyer-view-bar" onClick={(ev) => ev.stopPropagation()}>
+        <a href={`/event/${f.id}`} className="cal-chip is-on">See details</a>
+        <button type="button" className="cal-chip" onClick={() => setF(null)}>Close</button>
+      </div>
+    </div>
+  )
+}
+
 /** A retreat as a card: the picture first, then the dates and length, what, where and price. */
 function RetreatCard({ e }) {
   const n = nights(e)
   return (
     <a href={`/event/${e.id}`} className="rc iri-border" data-cursor="hover">
-      <span className="rc-pic" aria-hidden="true">{e.photo_url ? <img src={thumb(e.photo_url, 560)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
+      <FlyerThumb e={e} className="rc-pic" width={720} contain />
       <span className="rc-body">
         <small className="rc-when">{range(e)}{n ? ` · ${n} night${n > 1 ? 's' : ''}` : ''}</small>
         <b className="rc-title">{e.title}</b>
@@ -100,7 +140,7 @@ function EventRow({ e, day, weekly, me }) {
         {running ? <><b className="rr-on">Ongoing</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
           : t ? <><b>{t[1]}</b><small>{(t[2] ?? '').toLowerCase()}</small></> : <small>Time tbc</small>}
       </span>
-      <span className="rr-pic" aria-hidden="true">{e.photo_url ? <img src={thumb(e.photo_url, 160)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
+      <FlyerThumb e={e} className="rr-pic" width={240} />
       <span className="rr-body">
         <span className="rr-title">{e.title}</span>
         <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
@@ -108,7 +148,7 @@ function EventRow({ e, day, weekly, me }) {
           {e.price_note && <span>{e.price_note}</span>}
           {spot && <span className="rr-far">{spot.exact ? '' : '~'}{fmtMiles(miles(me, spot))}</span>}
           {weekly && <em className="rr-badge">Weekly</em>}
-          {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge is-range">{range(e)}{nights(e) ? ` · ${nights(e)} nights` : ''}</em>}
+          {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge is-range">{range(e)}{nights(e) ? ` · ${nights(e)} night${nights(e) > 1 ? 's' : ''}` : ''}</em>}
           {verified && <em className="rr-badge is-verified">Verified host ✦</em>}
         </span>
       </span>
@@ -607,6 +647,7 @@ export default function CalendarPage() {
 
         {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
         <CalendarJoin />
+        <FlyerView />
       </article>
     </Shell>
   )
