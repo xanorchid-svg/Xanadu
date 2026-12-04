@@ -1883,3 +1883,6 @@ html.modal-open { overflow: hidden; }
   .rr-pic.is-flyer { width: 104px; max-height: 140px; }
   .rr-pic.is-flyer img { max-height: 140px; }
 }
+.rc-pic .pic-bg { display: none; }
+.rc-pic.is-contain { background: #0e1828; padding: 10px; }
+.rc-pic.is-contain img:not(.pic-bg) { border-radius: 8px; }
