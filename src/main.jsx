@@ -15,6 +15,10 @@ const ShareRitualPage = lazy(() => import('./pages/ShareRitualPage.jsx'))
 const Privacy = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.Terms })))
 import './styles.css'
+import { inject } from '@vercel/analytics'
+
+// page views, counted by Vercel (free tier, no cookies); turn it on under the project's Analytics tab
+inject()
 
 // A tiny router: the home page plus the "dive deeper" pages.
 // Old addresses (/seeker, /creation…) land on the closest new page.

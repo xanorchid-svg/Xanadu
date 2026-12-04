@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import Shell from '../components/Shell'
 import Button from '../components/Button'
 import { openJoin } from '../lib/joinModal'
-import { categoriesOf, contactLink, downloadIcs, googleCalendarUrl, logClick, safeLink, timeRange, useEvent, whenText } from '../lib/events'
+import { categoriesOf, contactLink, downloadIcs, googleCalendarUrl, logClick, safeLink, thumb, timeRange, useEvent, whenText } from '../lib/events'
 import { CalendarJoin } from './CalendarPage'
 import { spotKey, spotOf } from '../lib/places'
 
@@ -59,7 +59,7 @@ export default function EventPage({ id }) {
         <div className="ev">
           <a href="/rituals" className="deep-back" data-cursor="hover">← All rituals</a>
           <div className="ev-grid">
-            {e.photo_url && <div className="ev-poster"><img src={e.photo_url} alt={`Poster for ${e.title}`} /></div>}
+            {e.photo_url && <div className="ev-poster"><img src={thumb(e.photo_url, 1000)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt={`Poster for ${e.title}`} /></div>}
             <div className="ev-info">
               <p className="eyebrow">{verified ? 'From a verified host ✦' : 'Shared by the community · not verified'}</p>
               <h1 className="ev-title">{e.title}</h1>

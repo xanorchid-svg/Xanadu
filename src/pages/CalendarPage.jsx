@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, addDays, at, categoriesOf, joinMidway, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
@@ -54,7 +54,7 @@ function RetreatCard({ e }) {
   const n = nights(e)
   return (
     <a href={`/event/${e.id}`} className="rc iri-border" data-cursor="hover">
-      <span className="rc-pic" aria-hidden="true">{e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
+      <span className="rc-pic" aria-hidden="true">{e.photo_url ? <img src={thumb(e.photo_url, 560)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
       <span className="rc-body">
         <small className="rc-when">{range(e)}{n ? ` · ${n} night${n > 1 ? 's' : ''}` : ''}</small>
         <b className="rc-title">{e.title}</b>
@@ -100,7 +100,7 @@ function EventRow({ e, day, weekly, me }) {
         {running ? <><b className="rr-on">Ongoing</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
           : t ? <><b>{t[1]}</b><small>{(t[2] ?? '').toLowerCase()}</small></> : <small>Time tbc</small>}
       </span>
-      <span className="rr-pic" aria-hidden="true">{e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
+      <span className="rr-pic" aria-hidden="true">{e.photo_url ? <img src={thumb(e.photo_url, 160)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
       <span className="rr-body">
         <span className="rr-title">{e.title}</span>
         <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
@@ -549,8 +549,8 @@ export default function CalendarPage() {
                   {me && <span className="rr-far">{fmtMiles(miles(me, pin.spot))}</span>}
                 </span>
                 <span className="rt-place-links">
-                  {pin.studios?.filter((x) => x.link).map((x) => <a key={x.name} href={x.link} target="_blank" rel="noopener">{pin.studios.length > 1 ? `${x.name} schedule` : 'Their schedule'} ↗</a>)}
-                  <a href={`https://www.google.com/maps/dir/?api=1&destination=${pin.spot.lat},${pin.spot.lng}`} target="_blank" rel="noopener">Directions ↗</a>
+                  {pin.studios?.filter((x) => x.link).map((x) => <a key={x.name} href={x.link} target="_blank" rel="noopener" onClick={() => logClick(null, 'schedule', x.name)}>{pin.studios.length > 1 ? `${x.name} schedule` : 'Their schedule'} ↗</a>)}
+                  <a href={`https://www.google.com/maps/dir/?api=1&destination=${pin.spot.lat},${pin.spot.lng}`} target="_blank" rel="noopener" onClick={() => logClick(null, 'directions', pin.place)}>Directions ↗</a>
                   <button type="button" className="rt-place-see" onClick={() => document.querySelector('.rt-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See what’s on ↓</button>
                 </span>
               </div>
@@ -656,9 +656,9 @@ function ClassRow({ c }) {
           <p><b>Where</b> {[c.venue, c.town].filter(Boolean).join(', ')}</p>
           {c.notes && <p>{c.notes}</p>}
           <p className="cls-actions">
-            {contact && <a href={contact.href} target="_blank" rel="noopener">{contact.label.replace('the host', 'the studio')}</a>}
+            {contact && <a href={contact.href} target="_blank" rel="noopener" onClick={() => logClick(null, contact.href.startsWith('mailto:') ? 'email' : contact.href.includes('instagram') ? 'instagram' : 'whatsapp', c.studio)}>{contact.label.replace('the host', 'the studio')}</a>}
             {!contact && c.contact && <span>{c.contact}</span>}
-            {c.link && <a href={c.link} target="_blank" rel="noopener">The studio’s schedule</a>}
+            {c.link && <a href={c.link} target="_blank" rel="noopener" onClick={() => logClick(null, 'schedule', c.studio)}>The studio’s schedule</a>}
           </p>
           <p className="cls-src">From {c.studio}’s own schedule, checked {fmtDay(c.checked_on, { month: 'short', day: 'numeric' })}. Times can change: check with the studio.</p>
         </div>
