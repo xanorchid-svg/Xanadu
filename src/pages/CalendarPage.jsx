@@ -1,60 +1,171 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import Shell from '../components/Shell'
 import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, addDays, categoriesOf, classesBetween, contactLink, fmtDay, iso, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, addDays, at, categoriesOf, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
-import { SPANS, rangeFor, spanLabel, step } from '../lib/calendarSpan'
+import { spanLabel, step } from '../lib/calendarSpan'
 
 const EventMap = lazy(() => import('../components/EventMap'))
 
-const WHEN = ['Coming up', 'Today', 'Tomorrow', 'This weekend', 'This week', 'This month']
+export { EventCard }
 
-/** The dates a "when" chip covers, from today. */
-function windowFor(when, today) {
-  const d = new Date(today + 'T12:00:00')
-  const dow = (d.getDay() + 6) % 7 // Monday = 0
-  switch (when) {
-    case 'Today': return [today, today]
-    case 'Tomorrow': return [addDays(today, 1), addDays(today, 1)]
-    case 'This weekend': return dow >= 4 ? [today, addDays(today, 6 - dow)] : [addDays(today, 4 - dow), addDays(today, 6 - dow)]
-    case 'This week': return [today, addDays(today, 6 - dow)]
-    case 'This month': { const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12); return [today, iso(end)] }
-    default: return [today, '9999-12-31']
-  }
+/** The quick chips: each one is a family of types, in the words people think in. */
+const CHIPS = [
+  { label: 'Move', family: 'Move' },
+  { label: 'Heal', family: 'Still & heal' },
+  { label: 'Inner work', family: 'Inner work' },
+  { label: 'Gather', family: 'Gather' },
+  { label: 'Create', family: 'Create & learn' },
+  { label: 'Kids & nature', family: 'Family & nature' },
+]
+const DAYS_AHEAD = 14
+const isFree = (e) => /\b(free|gratis|gratuito)\b/i.test(e.price_note ?? '')
+const endOf = (e) => e.end_date || e.start_date
+/** Morning, afternoon or evening, from the start time. */
+const partOf = (e) => {
+  const m = minutes(e.start_time ?? '')
+  if (m >= 24 * 60) return 'Time to be confirmed'
+  return m < 12 * 60 ? 'Morning' : m < 17 * 60 ? 'Afternoon' : 'Evening'
+}
+const PARTS = ['Morning', 'Afternoon', 'Evening', 'Time to be confirmed']
+/** The same ritual on more than one date: a weekly or regular gathering. */
+const seriesKey = (e) => `${(e.title ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}|${(e.venue ?? '').toLowerCase().slice(0, 12)}`
+const weekdayPlural = (d) => `${fmtDay(d, { weekday: 'long' })}s`
+
+/** One ritual as a row: the time big on the left, what and where in the middle, a small picture on the right. */
+function EventRow({ e, day, weekly }) {
+  const verified = !!(e.space_id || e.facilitator_id)
+  const t = (e.start_time ?? '').trim().match(/^(\d{1,2}(?::\d{2})?)\s*(am|pm)?/i)
+  const running = day && e.start_date < day
+  return (
+    <a href={`/event/${e.id}`} className="rr" data-cursor="hover">
+      <span className="rr-time">
+        {running ? <><b>Now</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
+          : t ? <><b>{t[1]}</b><small>{(t[2] ?? '').toLowerCase()}</small></> : <small>Time tbc</small>}
+      </span>
+      <span className="rr-body">
+        <span className="rr-title">{e.title}</span>
+        <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
+        <span className="rr-meta">
+          {e.price_note && <span>{e.price_note}</span>}
+          {weekly && <em className="rr-badge">Weekly</em>}
+          {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge">{`Until ${fmtDay(e.end_date, { month: 'short', day: 'numeric' })}`}</em>}
+          {verified && <em className="rr-badge is-verified">Verified host ✦</em>}
+        </span>
+      </span>
+      <span className="rr-pic" aria-hidden="true">{e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" decoding="async" /> : <i>✦</i>}</span>
+    </a>
+  )
 }
 
-export { EventCard }
+/** The studios' timetable for a day, folded into one line until opened. */
+function ClassesFold({ list }) {
+  const [open, setOpen] = useState(false)
+  if (!list.length) return null
+  return (
+    <div className={`cls-fold ${open ? 'is-open' : ''}`}>
+      <button type="button" className="cls-fold-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span aria-hidden="true">{open ? '−' : '+'}</span> {list.length} studio class{list.length > 1 ? 'es' : ''}
+      </button>
+      {open && <ul className="cls-list">{list.map((c) => <ClassRow key={c.id + c.date} c={c} />)}</ul>}
+    </div>
+  )
+}
+
+/** A day's rituals, in morning, afternoon and evening. */
+function DayBlock({ day, list, classes, title, series }) {
+  const now = list.filter((e) => e.start_date < day)
+  const rest = list.filter((e) => e.start_date >= day)
+  return (
+    <section className="cal-day">
+      {title && <h2 className="cal-day-h">{title}</h2>}
+      {PARTS.map((p) => {
+        const items = rest.filter((e) => partOf(e) === p)
+        if (!items.length) return null
+        return (
+          <div key={p} className="rr-part">
+            <p className="rr-part-h">{p}</p>
+            {items.map((e) => <EventRow key={e.id} e={e} weekly={series.has(seriesKey(e))} />)}
+          </div>
+        )
+      })}
+      {now.length > 0 && (
+        <div className="rr-part">
+          <p className="rr-part-h">Also running</p>
+          {now.map((e) => <EventRow key={e.id} e={e} day={day} />)}
+        </div>
+      )}
+      <ClassesFold list={classes} />
+      {!list.length && !classes.length && <p className="rr-none">Nothing on this day yet.</p>}
+    </section>
+  )
+}
 
 export default function CalendarPage() {
   const today = useMemo(() => iso(new Date()), [])
   const { events, loading, failed } = useEvents()
   const studioClasses = useStudioClasses()
-  const [when, setWhen] = useState('Coming up')
+  const [day, setDay] = useState('all') // 'all' | 'weekend' | a date
   const [types, setTypes] = useState([])
+  const [free, setFree] = useState(false)
   const [view, setView] = useState('List')
   const [q, setQ] = useState('')
+  const [searching, setSearching] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [pickMonth, setPickMonth] = useState(today)
   const [picked, setPicked] = useState(null)
-  const [span, setSpan] = useState('Week')
-  const [cursor, setCursor] = useState(today)
+  const [weekOf, setWeekOf] = useState(today)
+  const [nowMin, setNowMin] = useState(() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() })
+  useEffect(() => {
+    const id = setInterval(() => { const d = new Date(); setNowMin(d.getHours() * 60 + d.getMinutes()) }, 60000)
+    return () => clearInterval(id)
+  }, [])
 
-  const shown = useMemo(() => {
-    const [a, b] = windowFor(when, today)
+  // the strip: Upcoming, Today, Tomorrow, This weekend, then each date for two weeks
+  const strip = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)), [today])
+  const dow = (at(today).getDay() + 6) % 7
+  const weekend = dow >= 4 ? [today, addDays(today, 6 - dow)] : [addDays(today, 4 - dow), addDays(today, 6 - dow)]
+  const [a, b] = day === 'all' ? [today, '9999-12-31'] : day === 'weekend' ? weekend : [day, day]
+
+  // what matches the chips, the type list and the search, before dates
+  const matches = useMemo(() => {
     const words = q.trim().toLowerCase()
     return events.filter((e) => {
-      if (!e.start_date) return when === 'Coming up'
-      if (e.start_date > b || (e.end_date || e.start_date) < a) return false
+      if (free && !isFree(e)) return false
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
       if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
       return true
     })
-  }, [events, when, types, q, today])
+  }, [events, types, q, free])
 
-  // one pin per place; tapping a pin narrows the list to what's on there
+  // anything finished earlier today drops off
+  const notOver = (e) => e.start_date !== today || endOf(e) !== today || minutes(e.end_time || e.start_time || '') + (e.end_time ? 0 : 90) > nowMin
+  const shown = useMemo(() => matches.filter((e) => e.start_date && e.start_date <= b && endOf(e) >= a && notOver(e)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [matches, a, b, nowMin])
+
+  // rituals that come back again and again: on "Upcoming" they sit once on the Every week shelf
+  const series = useMemo(() => {
+    const by = new Map()
+    for (const e of matches) { if (!e.start_date || (e.end_date && e.end_date !== e.start_date)) continue; const k = seriesKey(e); by.set(k, [...(by.get(k) ?? []), e]) }
+    const out = new Map()
+    for (const [k, l] of by) if (new Set(l.map((e) => e.start_date)).size >= 2) out.set(k, l.sort((x, y) => x.start_date.localeCompare(y.start_date)))
+    return out
+  }, [matches])
+
+  const happening = useMemo(() => matches.filter((e) => {
+    if (!e.start_date || e.start_date > today || endOf(e) < today || e.start_date !== today) return false
+    const s = minutes(e.start_time ?? ''); if (s >= 24 * 60) return false
+    const end = e.end_time ? minutes(e.end_time) : s + 90
+    return s <= nowMin && nowMin < end
+  }), [matches, today, nowMin])
+
+  // map pins for what's shown
   const pins = useMemo(() => {
     const by = new Map()
     for (const e of shown) {
@@ -70,143 +181,160 @@ export default function CalendarPage() {
   }, [shown])
   const pin = pins.find((p) => p.key === picked)
 
-  // daily studio classes join the list only when someone picks a type (Yoga, Pilates, Breathwork…) and it matches
+  // studio classes for the days on screen (folded under each day)
   const classes = useMemo(() => {
-    if (!types.length || picked) return []
-    const [a, b] = windowFor(when, today)
+    const end = b > addDays(today, DAYS_AHEAD - 1) ? addDays(today, DAYS_AHEAD - 1) : b
     const words = q.trim().toLowerCase()
-    return classesBetween(studioClasses, a, b > addDays(today, 6) && when === 'Coming up' ? addDays(today, 6) : b)
-      .filter((c) => (c.tags ?? []).some((t) => types.includes(t)))
+    return classesBetween(studioClasses, a, end)
+      .filter((c) => !types.length || (c.tags ?? []).some((t) => types.includes(t)))
       .filter((c) => !words || `${c.title} ${c.studio} ${c.teacher} ${c.venue}`.toLowerCase().includes(words))
-  }, [studioClasses, types, when, q, today, picked])
+      .filter((c) => !free || isFree(c))
+  }, [studioClasses, types, q, a, b, today, free])
 
+  // the days to list, each with its rituals; on Upcoming the regulars move to the shelf
   const days = useMemo(() => {
-    const [a] = windowFor(when, today)
     const list = pin ? shown.filter((e) => { const s = spotOf(e); return s && spotKey(s) === pin.key }) : shown
-    // each event sits under its own day, or the first day of the window if it began earlier (a retreat already running)
+    const shelf = day === 'all' && !pin && !q.trim()
     const by = new Map()
     for (const e of list) {
-      const k = !e.start_date ? 'tbc' : e.start_date < a ? a : e.start_date
+      if (shelf && series.has(seriesKey(e))) continue
+      const k = e.start_date < a ? a : e.start_date
       if (!by.has(k)) by.set(k, [])
       by.get(k).push(e)
     }
-    const byClass = new Map()
-    for (const c of classes) { if (!byClass.has(c.date)) byClass.set(c.date, []); byClass.get(c.date).push(c) }
-    for (const k of byClass.keys()) if (!by.has(k)) by.set(k, [])
-    return [...by.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([k, l]) => [k, l, byClass.get(k) ?? []])
-  }, [shown, pin, when, today, classes])
+    if (day !== 'all') for (let d = a; d <= b; d = addDays(d, 1)) if (!by.has(d)) by.set(d, [])
+    const cls = new Map()
+    for (const c of classes) { if (!cls.has(c.date)) cls.set(c.date, []); cls.get(c.date).push(c) }
+    if (day === 'all' && !pin) for (const k of cls.keys()) if (k <= addDays(today, 6) && !by.has(k)) by.set(k, [])
+    return [...by.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([k, l]) => [k, l, pin ? [] : (cls.get(k) ?? [])])
+  }, [shown, pin, day, a, b, series, classes, today, q])
 
-  // the calendar views: every event that matches the type and search, placed by date
-  const matches = useMemo(() => {
-    const words = q.trim().toLowerCase()
-    return events.filter((e) => {
-      if (!e.start_date) return false
-      if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
-      if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
-      return true
-    })
-  }, [events, types, q])
-  const calClasses = useMemo(() => {
-    if (view !== 'Calendar' || span === 'Month' || !types.length) return []
-    const [a, b] = rangeFor(span, cursor)
-    const words = q.trim().toLowerCase()
-    return classesBetween(studioClasses, a, b)
-      .filter((c) => (c.tags ?? []).some((t) => types.includes(t)))
-      .filter((c) => !words || `${c.title} ${c.studio} ${c.teacher} ${c.venue}`.toLowerCase().includes(words))
-  }, [view, span, cursor, types, q, studioClasses])
-  const atStart = rangeFor(span, cursor)[0] <= rangeFor(span, today)[0]
-
-  const label = (k) => k === 'tbc' ? 'Date to be confirmed' : k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
-  const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0)
+  const shelf = day === 'all' && !pin && !q.trim()
+    ? [...series.values()].map((l) => l.find((e) => notOver(e)) ?? l[0]).filter(Boolean).sort((x, y) => x.start_date.localeCompare(y.start_date)).slice(0, 8)
+    : []
+  const dayTitle = (k) => k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
+  const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0) + shelf.length
+  const familyOn = (f) => FAMILIES.find((x) => x.label === f).types.every((t) => types.includes(t))
+  const toggleFamily = (f) => {
+    const fam = FAMILIES.find((x) => x.label === f).types
+    setTypes((cur) => familyOn(f) ? cur.filter((t) => !fam.includes(t)) : [...new Set([...cur, ...fam])])
+  }
+  const reset = () => { setDay('all'); setTypes([]); setFree(false); setQ(''); setPicked(null) }
+  const pickDay = (d) => { setDay(d); setPicked(null); setPicking(false) }
 
   return (
     <Shell>
       <article className="cal">
-        <header className="cal-hero">
+        <header className="cal-hero is-compact">
           <p className="eyebrow center">Now in Nosara, Costa Rica</p>
           <Reveal as="h1" className="display center"><Shimmer>Rituals</Shimmer></Reveal>
           <Rise as="p" className="cal-sub center" delay={0.2}>weaving your xanadu one ritual at a time</Rise>
         </header>
 
-        <div className="cal-controls">
-          <div className="cal-bar">
-            {view !== 'Calendar' && <Dropdown label="When" value={when} active={when !== 'Coming up'}>
-              {(close) => (
-                <ul className="dd-list">
-                  {WHEN.map((w) => (
-                    <li key={w}><button type="button" className={`dd-item ${when === w ? 'is-on' : ''}`} onClick={() => { setWhen(w); close() }}>{w}</button></li>
-                  ))}
-                </ul>
-              )}
-            </Dropdown>}
-            <Dropdown label="Type" value={!types.length ? 'Everything' : types.length === 1 ? types[0] : `${types.length} types`} active={types.length > 0} wide>
-              {(close) => (
-                <div className="dd-types">
-                  {FAMILIES.map((f) => {
-                    const all = f.types.every((t) => types.includes(t))
-                    return (
-                      <div key={f.label} className="dd-fam">
-                        <button type="button" className={`dd-fam-h ${all ? 'is-on' : ''}`} onClick={() => setTypes((cur) => all ? cur.filter((t) => !f.types.includes(t)) : [...new Set([...cur, ...f.types])])}>
-                          {f.label}<span>{all ? 'Clear' : 'All'}</span>
-                        </button>
-                        <ul className="dd-list">
-                          {f.types.map((t) => {
-                            const on = types.includes(t)
-                            return (
-                              <li key={t}>
-                                <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTypes((cur) => on ? cur.filter((x) => x !== t) : [...cur, t])}>
-                                  <i aria-hidden="true">{on ? '✓' : ''}</i>{t}
-                                </button>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      </div>
-                    )
-                  })}
-                  <div className="dd-foot">
-                    <button type="button" className="cal-chip" onClick={() => setTypes([])}>Clear all</button>
-                    <button type="button" className="cal-chip is-on" onClick={close}>Done</button>
-                  </div>
-                </div>
-              )}
-            </Dropdown>
-            <div className="cal-view" role="group" aria-label="View">
-              {['List', 'Calendar', 'Map'].map((v) => (
-                <button key={v} type="button" className={view === v ? 'is-on' : ''} aria-pressed={view === v} onClick={() => { setView(v); if (v === 'List') setPicked(null) }}>{v}</button>
-              ))}
+        <div className="rt-bar">
+          <div className="rt-inner">
+            <div className="rt-days" role="group" aria-label="When">
+              <button type="button" className={`rt-day is-wide ${day === 'all' ? 'is-on' : ''}`} aria-pressed={day === 'all'} onClick={() => pickDay('all')}><b>Upcoming</b><small>All</small></button>
+              {strip.map((d, i) => (
+                <button key={d} type="button" className={`rt-day ${day === d ? 'is-on' : ''}`} aria-pressed={day === d} onClick={() => pickDay(d)}>
+                  <b>{i === 0 ? 'Today' : i === 1 ? 'Tmrw' : fmtDay(d, { weekday: 'short' })}</b>
+                  <small>{i < 2 ? fmtDay(d, { weekday: 'short', day: 'numeric' }) : at(d).getDate()}</small>
+                </button>
+              )).flatMap((el, i) => i === 1 ? [el, (
+                <button key="weekend" type="button" className={`rt-day is-wide ${day === 'weekend' ? 'is-on' : ''}`} aria-pressed={day === 'weekend'} onClick={() => pickDay('weekend')}><b>Weekend</b><small>{`${fmtDay(weekend[0], { weekday: 'short' })}–${fmtDay(weekend[1], { weekday: 'short' })}`}</small></button>
+              )] : [el])}
+              <button type="button" className={`rt-day rt-pick ${picking ? 'is-on' : ''}`} aria-expanded={picking} aria-label="Pick a date" onClick={() => { setPicking((p) => !p); setPickMonth(day.length === 10 ? day : today) }}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+              </button>
             </div>
+
+            <div className="rt-chips">
+              <button type="button" className={`cal-chip ${free ? 'is-on' : ''}`} aria-pressed={free} onClick={() => setFree((f) => !f)}>Free</button>
+              {CHIPS.map((c) => (
+                <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
+              ))}
+              <Dropdown label="More" value={types.length ? `${types.length} picked` : 'Every type'} active={types.length > 0} wide>
+                {(close) => (
+                  <div className="dd-types">
+                    {FAMILIES.map((f) => {
+                      const all = familyOn(f.label)
+                      return (
+                        <div key={f.label} className="dd-fam">
+                          <button type="button" className={`dd-fam-h ${all ? 'is-on' : ''}`} onClick={() => toggleFamily(f.label)}>
+                            {f.label}<span>{all ? 'Clear' : 'All'}</span>
+                          </button>
+                          <ul className="dd-list">
+                            {f.types.map((t) => {
+                              const on = types.includes(t)
+                              return (
+                                <li key={t}>
+                                  <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTypes((cur) => on ? cur.filter((x) => x !== t) : [...cur, t])}>
+                                    <i aria-hidden="true">{on ? '✓' : ''}</i>{t}
+                                  </button>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                      )
+                    })}
+                    <div className="dd-foot">
+                      <button type="button" className="cal-chip" onClick={() => setTypes([])}>Clear all</button>
+                      <button type="button" className="cal-chip is-on" onClick={close}>Done</button>
+                    </div>
+                  </div>
+                )}
+              </Dropdown>
+              <button type="button" className={`cal-chip rt-icon ${searching || q ? 'is-on' : ''}`} aria-label="Search" aria-expanded={searching} onClick={() => setSearching((s) => !s)}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+              </button>
+              <div className="cal-view rt-views" role="group" aria-label="View">
+                {['List', 'Week', 'Map'].map((v) => (
+                  <button key={v} type="button" className={`${view === v ? 'is-on' : ''} ${v === 'Week' ? 'rt-week-btn' : ''}`} aria-pressed={view === v} onClick={() => { setView(v); setPicked(null) }}>{v}</button>
+                ))}
+              </div>
+            </div>
+
+            {searching && (
+              <label className="cal-search rt-search">
+                <span className="sr-only">Search rituals</span>
+                <input autoFocus type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cacao, ecstatic dance, Guiones…" />
+              </label>
+            )}
           </div>
-          <label className="cal-search">
-            <span className="sr-only">Search rituals</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: cacao, ecstatic dance, Guiones…" />
-          </label>
         </div>
 
-        {view === 'Calendar' && (
-          <div className="cv-nav">
+        {picking && (
+          <div className="rt-picker">
             <div className="cv-step">
-              <button type="button" className="cv-arrow" onClick={() => setCursor((c) => step(span, c, -1))} disabled={atStart} aria-label={`Previous ${span.toLowerCase()}`}>‹</button>
-              <h2 className="cv-label" aria-live="polite">{spanLabel(span, cursor)}</h2>
-              <button type="button" className="cv-arrow" onClick={() => setCursor((c) => step(span, c, 1))} aria-label={`Next ${span.toLowerCase()}`}>›</button>
-              {cursor !== today && <button type="button" className="cal-chip" onClick={() => setCursor(today)}>Today</button>}
+              <button type="button" className="cv-arrow" onClick={() => setPickMonth((c) => step('Month', c, -1))} disabled={pickMonth.slice(0, 7) <= today.slice(0, 7)} aria-label="Previous month">‹</button>
+              <h2 className="cv-label">{spanLabel('Month', pickMonth)}</h2>
+              <button type="button" className="cv-arrow" onClick={() => setPickMonth((c) => step('Month', c, 1))} aria-label="Next month">›</button>
             </div>
-            <div className="cal-view cv-spans" role="group" aria-label="Day, week or month">
-              {SPANS.map((v) => (
-                <button key={v} type="button" className={span === v ? 'is-on' : ''} aria-pressed={span === v} onClick={() => setSpan(v)}>{v}</button>
-              ))}
-            </div>
+            <CalendarViews span="Month" cursor={pickMonth} today={today} events={matches} classes={[]} renderClass={() => null} onOpenDay={(d) => pickDay(d)} />
           </div>
         )}
 
-        {view === 'Calendar' && (
-          loading ? <div className="cal-list"><p className="cal-empty">Loading what’s on…</p></div> : (
-            <>
-              <CalendarViews span={span} cursor={cursor} today={today} events={matches} classes={calClasses} renderClass={(c) => <ClassRow key={c.id + c.date} c={c} />}
-                onOpenDay={(d) => { setCursor(d); setSpan('Day') }} />
-              {!types.length && span !== 'Month' && <p className="cal-hint cv-hint">Pick a type like Yoga or Pilates to see the studios’ daily classes too.</p>}
-            </>
-          )
+        {happening.length > 0 && view === 'List' && (day === 'all' || day === today) && (
+          <div className="rt-now">
+            <span className="rt-now-dot" aria-hidden="true" />
+            <span><b>Happening now</b> · {happening.map((e) => <a key={e.id} href={`/event/${e.id}`}>{e.title}{e.venue ? `, ${e.venue}` : ''}</a>).reduce((acc, el, i) => i ? [...acc, ' · ', el] : [el], [])}</span>
+          </div>
+        )}
+
+        {view === 'Week' && (
+          <>
+            <div className="cv-nav">
+              <div className="cv-step">
+                <button type="button" className="cv-arrow" onClick={() => setWeekOf((c) => step('Week', c, -1))} disabled={weekOf <= today} aria-label="Previous week">‹</button>
+                <h2 className="cv-label">{spanLabel('Week', weekOf)}</h2>
+                <button type="button" className="cv-arrow" onClick={() => setWeekOf((c) => step('Week', c, 1))} aria-label="Next week">›</button>
+                {weekOf !== today && <button type="button" className="cal-chip" onClick={() => setWeekOf(today)}>This week</button>}
+              </div>
+            </div>
+            <CalendarViews span="Week" cursor={weekOf} today={today} events={matches} classes={classesBetween(studioClasses, addDays(weekOf, -7), addDays(weekOf, 7)).filter((c) => !types.length || (c.tags ?? []).some((t) => types.includes(t)))}
+              renderClass={() => null} onOpenDay={(d) => { pickDay(d); setView('List') }} />
+          </>
         )}
 
         {view === 'Map' && (
@@ -223,31 +351,38 @@ export default function CalendarPage() {
           </div>
         )}
 
-        {view !== 'Calendar' && <div className="cal-list" aria-live="polite">
-          {loading && <p className="cal-empty">Loading what’s on…</p>}
-          {!loading && failed && <p className="cal-empty">The calendar didn’t load. Please refresh the page.</p>}
-          {!loading && !failed && count === 0 && (
-            <div className="cal-empty">
-              <p>Nothing matches yet.</p>
-              <button type="button" className="cal-chip" onClick={() => { setWhen('Coming up'); setTypes([]); setQ(''); setPicked(null) }}>Show everything coming up</button>
-            </div>
-          )}
-          {!types.length && !loading && (
-            <p className="cal-hint">Pick a type like Yoga or Pilates to see the studios’ daily classes too.</p>
-          )}
-          {days.map(([k, list, cls]) => (
-            <section key={k} className="cal-day">
-              <h2 className="cal-day-h">{label(k)}</h2>
-              {list.length > 0 && <div className="cal-cards">{list.map((e) => <EventCard key={e.id} e={e} />)}</div>}
-              {cls.length > 0 && (
-                <div className="cls">
-                  <p className="cls-h">Studio classes</p>
-                  <ul className="cls-list">{cls.map((c) => <ClassRow key={c.id + c.date} c={c} />)}</ul>
+        {view !== 'Week' && (
+          <div className="cal-list rt-list" aria-live="polite">
+            {loading && <p className="cal-empty">Loading what’s on…</p>}
+            {!loading && failed && <p className="cal-empty">The calendar didn’t load. Please refresh the page.</p>}
+            {!loading && !failed && count === 0 && day === 'all' && (
+              <div className="cal-empty">
+                <p>Nothing matches yet.</p>
+                <button type="button" className="cal-chip" onClick={reset}>Show everything</button>
+              </div>
+            )}
+
+            {shelf.length > 0 && (
+              <section className="rt-shelf">
+                <h2 className="rt-shelf-h">Every week</h2>
+                <div className="rt-shelf-row">
+                  {shelf.map((e) => (
+                    <a key={e.id} href={`/event/${e.id}`} className="rt-reg" data-cursor="hover">
+                      <small>{weekdayPlural(e.start_date)}{e.start_time ? ` · ${e.start_time}` : ''}</small>
+                      <b>{e.title}</b>
+                      <span>{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
+                      <em>Next: {e.start_date === today ? 'today' : e.start_date === addDays(today, 1) ? 'tomorrow' : fmtDay(e.start_date, { weekday: 'short', month: 'short', day: 'numeric' })}</em>
+                    </a>
+                  ))}
                 </div>
-              )}
-            </section>
-          ))}
-        </div>}
+              </section>
+            )}
+
+            {days.map(([k, list, cls]) => (
+              <DayBlock key={k} day={k} list={list} classes={cls} series={series} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
+            ))}
+          </div>
+        )}
 
         <CalendarJoin />
       </article>
