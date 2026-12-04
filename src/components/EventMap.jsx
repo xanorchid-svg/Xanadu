@@ -45,12 +45,13 @@ export default function EventMap({ pins, picked = null, onPick = () => {}, mini 
     const pts = []
     for (const p of pins) {
       const on = p.key === picked
-      const size = p.count > 1 ? 34 : 26
+      const studio = p.studios?.length > 0
+      const size = p.count > 1 || studio ? 34 : 26
       const mk = L.marker([p.spot.lat, p.spot.lng], {
         title: p.title, riseOnHover: true, zIndexOffset: on ? 1000 : 0, keyboard: !mini,
         icon: L.divIcon({
           className: '',
-          html: `<div class="xmap-pin${p.spot.exact ? '' : ' xmap-area'}${on ? ' xmap-on' : ''}" style="width:${size}px;height:${size}px">${p.count > 1 ? p.count : '✦'}</div>`,
+          html: `<div class="xmap-pin${p.spot.exact ? '' : ' xmap-area'}${studio ? ' xmap-studio' : ''}${on ? ' xmap-on' : ''}" style="width:${size}px;height:${size}px">${p.count > 1 ? p.count : studio ? '◎' : '✦'}</div>`,
           iconSize: [size, size], iconAnchor: [size / 2, size / 2],
         }),
       })

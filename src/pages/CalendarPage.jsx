@@ -5,7 +5,7 @@ import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
 import { FAMILIES, addDays, at, categoriesOf, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
-import { spotKey, spotOf } from '../lib/places'
+import { STUDIOS, locate, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
@@ -70,8 +70,8 @@ function EventRow({ e, day, weekly }) {
 }
 
 /** The studios' timetable for a day, folded into one line until opened. */
-function ClassesFold({ list }) {
-  const [open, setOpen] = useState(false)
+function ClassesFold({ list, open: start = false }) {
+  const [open, setOpen] = useState(start)
   if (!list.length) return null
   return (
     <div className={`cls-fold ${open ? 'is-open' : ''}`}>
@@ -84,7 +84,7 @@ function ClassesFold({ list }) {
 }
 
 /** A day's rituals, in morning, afternoon and evening. */
-function DayBlock({ day, list, classes, title, series, timed }) {
+function DayBlock({ day, list, classes, title, series, timed, openClasses }) {
   const now = timed ? [] : list.filter((e) => e.start_date < day)
   const rest = list.filter((e) => e.start_date >= day)
   return (
@@ -106,7 +106,7 @@ function DayBlock({ day, list, classes, title, series, timed }) {
           {now.map((e) => <EventRow key={e.id} e={e} day={day} />)}
         </div>
       )}
-      <ClassesFold list={classes} />
+      <ClassesFold list={classes} open={openClasses} />
       {!list.length && !classes.length && <p className="rr-none">Nothing on this day yet.</p>}
     </section>
   )
@@ -173,7 +173,20 @@ export default function CalendarPage() {
     return s <= nowMin && nowMin < end
   }), [matches, today, nowMin])
 
-  // map pins for what's shown
+  // every studio has a pin, with or without rituals there; classes come from its timetable
+  const studios = useMemo(() => {
+    const out = []
+    for (const st of STUDIOS) {
+      const spot = locate(st.venue, st.town)
+      if (!spot) continue
+      const link = st.link || studioClasses.find((c) => c.studio === st.name && c.link)?.link || ''
+      out.push({ ...st, spot, link, has: studioClasses.some((c) => c.studio === st.name) })
+    }
+    return out
+  }, [studioClasses])
+  const classSpot = useMemo(() => new Map(studioClasses.map((c) => { const s = locate(c.venue ?? '', c.town ?? ''); return [c.id, s ? spotKey(s) : ''] })), [studioClasses])
+
+  // map pins for what's shown, plus the studios
   const pins = useMemo(() => {
     const by = new Map()
     for (const e of shown) {
@@ -182,11 +195,20 @@ export default function CalendarPage() {
       const k = spotKey(s)
       const p = by.get(k) ?? { key: k, spot: s, count: 0, title: '' }
       p.count += 1
-      p.title = p.count > 1 ? `${p.count} rituals · ${s.exact ? e.venue || s.label : s.label}` : `${e.title} · ${e.venue || s.label}`
+      p.place = s.exact ? e.venue || s.label : s.label
+      p.title = p.count > 1 ? `${p.count} rituals · ${p.place}` : `${e.title} · ${p.place}`
+      by.set(k, p)
+    }
+    for (const st of studios) {
+      const k = spotKey(st.spot)
+      const p = by.get(k) ?? { key: k, spot: st.spot, count: 0, title: '' }
+      p.studios = [...(p.studios ?? []), st]
+      p.place = p.studios.map((x) => x.name).join(' & ')
+      p.title = `${p.place} · classes${p.count ? ` and ${p.count} ritual${p.count > 1 ? 's' : ''}` : ''}`
       by.set(k, p)
     }
     return [...by.values()]
-  }, [shown])
+  }, [shown, studios])
   const pin = pins.find((p) => p.key === picked)
 
   // studio classes for the days on screen (folded under each day)
@@ -212,9 +234,11 @@ export default function CalendarPage() {
     if (day !== 'all') for (let d = a; d <= b; d = addDays(d, 1)) if (!by.has(d)) by.set(d, [])
     const cls = new Map()
     for (const c of classes) { if (!cls.has(c.date)) cls.set(c.date, []); cls.get(c.date).push(c) }
-    if (day === 'all' && !pin) for (const k of cls.keys()) if (k <= addDays(today, 6) && !by.has(k)) by.set(k, [])
-    return [...by.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([k, l]) => [k, l, pin ? [] : (cls.get(k) ?? [])])
-  }, [shown, pin, day, a, b, classes, today])
+    if (pin) for (const [k, l] of cls) cls.set(k, l.filter((c) => classSpot.get(c.id) === pin.key))
+    if (day === 'all') for (const [k, l] of cls) if (k <= addDays(today, 6) && l.length && !by.has(k)) by.set(k, [])
+    return [...by.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([k, l]) => [k, l, cls.get(k) ?? []])
+      .filter(([, l, c]) => !pin || l.length || c.length)
+  }, [shown, pin, day, a, b, classes, today, classSpot])
 
   const shelf = day === 'all' && !pin && !q.trim()
     ? [...series.values()].map((l) => l.find((e) => notOver(e)) ?? l[0]).filter(Boolean).sort((x, y) => x.start_date.localeCompare(y.start_date)).slice(0, 8)
@@ -367,11 +391,19 @@ export default function CalendarPage() {
               <EventMap pins={pins} picked={picked} onPick={setPicked} />
             </Suspense>
             {pin ? (
-              <p className="cal-picked">
-                <span>Showing {pin.count === 1 ? 'what’s on' : `${pin.count} rituals`} at <b>{pin.spot.exact ? (pin.title.split(' · ').slice(1).join(' · ') || pin.spot.label) : pin.spot.label}</b></span>
+              <div className="cal-picked rt-place">
+                <span>
+                  <b className="rt-place-name">{pin.place}</b>
+                  {pin.studios?.length ? (
+                    <span className="rt-place-sub">
+                      {pin.studios.some((x) => x.has) ? 'Studio classes and rituals below' : 'Their class timetable isn’t on Xanadu yet'}
+                      {pin.studios.filter((x) => x.link).map((x) => <a key={x.name} href={x.link} target="_blank" rel="noopener">{pin.studios.length > 1 ? `${x.name} schedule` : 'Their schedule'} ↗</a>)}
+                    </span>
+                  ) : <span className="rt-place-sub">{pin.count === 1 ? 'One ritual here' : `${pin.count} rituals here`}</span>}
+                </span>
                 <button type="button" className="cal-chip" onClick={() => setPicked(null)}>Show all</button>
-              </p>
-            ) : <p className="cal-picked"><span>Tap a pin to see what’s on there.</span></p>}
+              </div>
+            ) : <p className="cal-picked"><span>Tap a pin to see what’s on there. <b className="rt-key">◎</b> marks a studio: tap it for its classes.</span></p>}
           </div>
         )}
 
@@ -403,7 +435,7 @@ export default function CalendarPage() {
             )}
 
             {days.map(([k, list, cls]) => (
-              <DayBlock key={k} day={k} list={list} classes={cls} series={series} timed={times.length > 0} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
+              <DayBlock key={k} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
             ))}
           </div>
         )}

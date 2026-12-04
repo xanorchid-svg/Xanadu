@@ -1714,3 +1714,11 @@ html.modal-open { overflow: hidden; }
 }
 .dd-hint { margin-left: auto; padding-left: 14px; font-size: 12px; color: var(--ivory-dim); }
 .dd-item.is-on .dd-hint { color: inherit; opacity: .75; }
+.xmap-pin.xmap-studio { background: rgba(16, 27, 44, .92); color: #E8BF8A; border: 1.5px solid #E8BF8A; font-size: 15px; }
+.xmap-pin.xmap-studio.xmap-on { background: #E8BF8A; color: #101B2C; }
+.rt-place { align-items: center; }
+.rt-place > span { display: flex; flex-direction: column; gap: 4px; }
+.rt-place-name { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; color: var(--ivory); }
+.rt-place-sub { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13.5px; color: var(--ivory-dim); }
+.rt-place-sub a { color: #6FB7BF; }
+.rt-key { color: #E8BF8A; font-weight: 600; }
