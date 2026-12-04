@@ -45,7 +45,7 @@ function EventRow({ e, day, weekly }) {
   return (
     <a href={`/event/${e.id}`} className="rr" data-cursor="hover">
       <span className="rr-time">
-        {running ? <><b>Now</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
+        {running ? <><b className="rr-on">Ongoing</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
           : t ? <><b>{t[1]}</b><small>{(t[2] ?? '').toLowerCase()}</small></> : <small>Time tbc</small>}
       </span>
       <span className="rr-body">
