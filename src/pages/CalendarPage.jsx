@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, addDays, at, categoriesOf, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, addDays, at, categoriesOf, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import CalendarViews from '../components/CalendarViews'
@@ -186,7 +186,7 @@ export default function CalendarPage() {
 
   // anything finished earlier today drops off
   const notOver = (e) => e.start_date !== today || endOf(e) !== today || minutes(e.end_time || e.start_time || '') + (e.end_time ? 0 : 90) > nowMin
-  const shown = useMemo(() => matches.filter((e) => e.start_date && e.start_date <= b && endOf(e) >= a && notOver(e)),
+  const shown = useMemo(() => matches.filter((e) => e.start_date && e.start_date <= b && endOf(e) >= a && notOver(e) && (e.start_date >= a || showsAfterStart(e))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [matches, a, b, nowMin])
 

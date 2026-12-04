@@ -234,3 +234,12 @@ export function classesBetween(classes, a, b) {
   }
   return out.sort((x, y) => x.date.localeCompare(y.date) || minutes(x.start_time) - minutes(y.start_time))
 }
+
+/**
+ * Can someone join a multi-day event partway through? Only when it's sold by the session (drop-ins, a weekly series).
+ * A retreat or program paid up front shows on its first day only, never as "ongoing" (Xan, Dec 3, 2026).
+ */
+export const joinMidway = (e) => /\b(drop[- ]?ins?|per (session|class|week|day)|each (session|class|week)|weekly|pay as you go)\b/i
+  .test(`${e.price_note ?? ''} ${e.description ?? ''}`)
+/** Still worth showing on a date after it began? */
+export const showsAfterStart = (e) => !e.end_date || e.end_date === e.start_date || joinMidway(e)

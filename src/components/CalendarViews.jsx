@@ -1,4 +1,4 @@
-import { addDays, at, fmtDay, minutes } from '../lib/events'
+import { addDays, at, fmtDay, minutes, showsAfterStart } from '../lib/events'
 import { monthEnd, monthStart, weekStart } from '../lib/calendarSpan'
 import EventCard from './EventCard'
 
@@ -6,7 +6,7 @@ const byTime = (x, y) => minutes(x.start_time) - minutes(y.start_time)
 /** Events starting on a day (multi-day ones sit on their first day in the grids). */
 const startingOn = (events, d) => events.filter((e) => e.start_date === d).sort(byTime)
 /** Events already running on a day that began earlier. */
-const runningOn = (events, d) => events.filter((e) => e.start_date < d && (e.end_date || e.start_date) >= d)
+const runningOn = (events, d) => events.filter((e) => e.start_date < d && (e.end_date || e.start_date) >= d && showsAfterStart(e))
 
 function Chip({ e }) {
   return (
