@@ -252,7 +252,7 @@ export function logClick(eventId, kind, studio = '') {
 /* ---------- Smaller pictures: flyers stored in Supabase come back resized, so lists load fast on phone data ---------- */
 export function thumb(url = '', width = 240) {
   if (!url || !url.includes('/storage/v1/object/public/')) return url
-  return `${url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}${url.includes('?') ? '&' : '?'}width=${width}&quality=70&resize=cover`
+  return `${url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}${url.includes('?') ? '&' : '?'}width=${width}&quality=75&resize=contain`
 }
 
 /* ---------- Add to calendar ---------- */
