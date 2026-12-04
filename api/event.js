@@ -1,3 +1,4 @@
+/* global process */
 // Link previews for WhatsApp, Instagram, iMessage and the rest. The site is a single-page app, so link
 // previewers (which don't run JavaScript) would only ever see the home page's title and picture. This function
 // serves the same index.html with the right title, description and picture for one ritual (/event/:id) or for
