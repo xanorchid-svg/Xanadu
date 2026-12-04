@@ -1754,3 +1754,41 @@ html.modal-open { overflow: hidden; }
 .rt-chips .dd-btn { white-space: nowrap; }
 .rt-chips .dd-label { white-space: nowrap; }
 .rt-chips .dd-value { max-width: none; }
+
+/* ---------- Rituals map, easier to read ---------- */
+.rt-mapwrap { position: relative; }
+.rt-mapwrap .xmap { height: clamp(420px, 64vh, 640px); }
+.xmap .leaflet-tile { filter: grayscale(1) invert(1) brightness(0.95) contrast(0.85) sepia(0.25) hue-rotate(185deg) saturate(1.4); }
+.xmap { background: #18233a; }
+.xmap-tag { position: relative; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 11px 6px 8px; border-radius: 999px; background: rgba(16, 27, 44, .95); border: 1.5px solid rgba(181, 139, 224, .8); color: #F6F1E8; font: 600 12.5px var(--sans); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); cursor: pointer; transition: transform .2s, background .2s; }
+.xmap-tag i { font-style: normal; color: #B58BE0; font-size: 13px; }
+.xmap-tag b { font-weight: 700; font-size: 11px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #B58BE0; color: #101B2C; display: inline-grid; place-items: center; }
+.xmap-tag.is-studio { border-color: #E8BF8A; }
+.xmap-tag.is-studio i { color: #E8BF8A; }
+.xmap-tag.is-studio b { background: #E8BF8A; }
+.xmap-tag:hover { transform: translate(-50%, -50%) scale(1.06); }
+.xmap-tag.xmap-on { background: #E8BF8A; color: #101B2C; border-color: #E8BF8A; transform: translate(-50%, -50%) scale(1.1); }
+.xmap-tag.xmap-on i { color: #101B2C; }
+.xmap-tag.xmap-on b { background: #101B2C; color: #E8BF8A; }
+.xmap-pin { box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.rt-legend { position: absolute; top: 12px; left: calc(var(--gutter) + 12px); z-index: 5; display: flex; gap: 12px; padding: 7px 12px; border-radius: 12px; background: rgba(16, 27, 44, .88); font-size: 12px; color: var(--ivory-dim); pointer-events: none; }
+.rt-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.rt-legend i { font-style: normal; color: #B58BE0; }
+.rt-legend i.is-studio { color: #E8BF8A; }
+.rt-legend i.is-area { width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed #B58BE0; }
+.rt-me-btn { position: absolute; top: 12px; right: calc(var(--gutter) + 12px); z-index: 5; margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(111, 183, 191, .6); background: rgba(16, 27, 44, .92); color: #F6F1E8; font: 600 13px var(--sans); cursor: pointer; }
+.rt-map-hint { text-align: center; font-size: 13.5px; color: var(--ivory-dim); margin-top: 10px; }
+.rt-mapwrap .rt-place { position: absolute; left: calc(var(--gutter) + 12px); right: calc(var(--gutter) + 12px); bottom: 12px; z-index: 6; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 18px; background: rgba(16, 27, 44, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); max-width: 520px; }
+.rt-place-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rt-place-x { background: none; border: 0; color: var(--ivory-dim); font-size: 24px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.rt-place-sub { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: var(--ivory-dim); }
+.rt-place-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 13.5px; }
+.rt-place-links a { color: #6FB7BF; }
+.rt-place-see { background: none; border: 0; padding: 0; font: 600 13.5px var(--sans); color: var(--gold-soft); cursor: pointer; }
+.rt-mapwrap .xmap .leaflet-bottom.leaflet-right { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .rt-mapwrap .xmap { height: 62vh; border-radius: 18px; }
+  .rt-legend { gap: 8px; font-size: 11px; padding: 6px 9px; }
+  .rt-legend span:last-child { display: none; }
+  .xmap-tag { font-size: 11.5px; padding: 5px 9px 5px 7px; }
+}

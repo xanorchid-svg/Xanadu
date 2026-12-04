@@ -46,14 +46,23 @@ export default function EventMap({ pins, picked = null, onPick = () => {}, mini 
     for (const p of pins) {
       const on = p.key === picked
       const studio = p.studios?.length > 0
+      const label = !mini && p.label && (studio || p.spot.exact) ? p.label : ''
+      const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
       const size = p.count > 1 || studio ? 34 : 26
       const mk = L.marker([p.spot.lat, p.spot.lng], {
-        title: p.title, riseOnHover: true, zIndexOffset: on ? 1000 : 0, keyboard: !mini,
-        icon: L.divIcon({
-          className: '',
-          html: `<div class="xmap-pin${p.spot.exact ? '' : ' xmap-area'}${studio ? ' xmap-studio' : ''}${on ? ' xmap-on' : ''}" style="width:${size}px;height:${size}px">${p.count > 1 ? p.count : studio ? '◎' : '✦'}</div>`,
-          iconSize: [size, size], iconAnchor: [size / 2, size / 2],
-        }),
+        title: p.title, riseOnHover: true, zIndexOffset: on ? 1000 : studio ? 500 : 0, keyboard: !mini,
+        icon: label
+          // a named place: a pill with its mark, its name and how many rituals are there
+          ? L.divIcon({
+            className: '',
+            html: `<div class="xmap-tag${studio ? ' is-studio' : ''}${on ? ' xmap-on' : ''}"><i>${studio ? '◎' : '✦'}</i><span>${esc(label)}</span>${p.count ? `<b>${p.count}</b>` : ''}</div>`,
+            iconSize: null, iconAnchor: [0, 0],
+          })
+          : L.divIcon({
+            className: '',
+            html: `<div class="xmap-pin${p.spot.exact ? '' : ' xmap-area'}${on ? ' xmap-on' : ''}" style="width:${size}px;height:${size}px">${p.count > 1 ? p.count : '✦'}</div>`,
+            iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+          }),
       })
       if (!mini) mk.on('click', (ev) => { L.DomEvent.stopPropagation(ev); pick.current(p.key) })
       mk.addTo(g)

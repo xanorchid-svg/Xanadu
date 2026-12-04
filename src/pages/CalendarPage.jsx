@@ -24,6 +24,7 @@ const CHIPS = [
   { label: 'Create', family: 'Create & learn' },
   { label: 'Kids & nature', family: 'Family & nature' },
 ]
+const shortName = (t = '') => t.replace(/\s*(Yoga Resort|Nosara|Studio|Centre|Center)\b/gi, '').replace(/\s+·.*$/, '').trim().slice(0, 22)
 const DAYS_AHEAD = 14
 const FAR = [1, 3, 5, 10, 25]
 const LOC_KEY = 'xanadu_location_ok'
@@ -228,6 +229,7 @@ export default function CalendarPage() {
       const p = by.get(k) ?? { key: k, spot: s, count: 0, title: '' }
       p.count += 1
       p.place = s.exact ? e.venue || s.label : s.label
+      if (!p.studios) p.label = shortName(p.place)
       p.title = p.count > 1 ? `${p.count} rituals · ${p.place}` : `${e.title} · ${p.place}`
       by.set(k, p)
     }
@@ -236,6 +238,7 @@ export default function CalendarPage() {
       const p = by.get(k) ?? { key: k, spot: st.spot, count: 0, title: '' }
       p.studios = [...(p.studios ?? []), st]
       p.place = p.studios.map((x) => x.name).join(' & ')
+      p.label = p.studios.map((x) => shortName(x.name)).join(' & ')
       p.title = `${p.place} · classes${p.count ? ` and ${p.count} ritual${p.count > 1 ? 's' : ''}` : ''}`
       by.set(k, p)
     }
@@ -444,25 +447,31 @@ export default function CalendarPage() {
         )}
 
         {view === 'Map' && (
-          <div className="cal-mapwrap">
+          <div className="cal-mapwrap rt-mapwrap">
             <Suspense fallback={<div className="xmap" />}>
               <EventMap pins={pins} picked={picked} onPick={setPicked} me={me} />
             </Suspense>
-            {!me && <button type="button" className="cal-chip rt-me-btn" onClick={wantLocation}>◉ Show me on the map</button>}
+            <div className="rt-legend" aria-hidden="true"><span><i className="is-studio">◎</i>Studio</span><span><i>✦</i>Ritual</span><span><i className="is-area" />Area only</span></div>
+            {!me && <button type="button" className="rt-me-btn" onClick={wantLocation}>◉ Near me</button>}
             {pin ? (
-              <div className="cal-picked rt-place">
-                <span>
+              <div className="rt-place iri-border">
+                <div className="rt-place-top">
                   <b className="rt-place-name">{pin.place}</b>
-                  {pin.studios?.length ? (
-                    <span className="rt-place-sub">
-                      {pin.studios.some((x) => x.has) ? 'Studio classes and rituals below' : 'Their class timetable isn’t on Xanadu yet'}
-                      {pin.studios.filter((x) => x.link).map((x) => <a key={x.name} href={x.link} target="_blank" rel="noopener">{pin.studios.length > 1 ? `${x.name} schedule` : 'Their schedule'} ↗</a>)}
-                    </span>
-                  ) : <span className="rt-place-sub">{pin.count === 1 ? 'One ritual here' : `${pin.count} rituals here`}</span>}
+                  <button type="button" className="rt-place-x" aria-label="Close" onClick={() => setPicked(null)}>×</button>
+                </div>
+                <span className="rt-place-sub">
+                  {pin.studios?.length
+                    ? (pin.studios.some((x) => x.has) ? `Studio classes${pin.count ? ` and ${pin.count} ritual${pin.count > 1 ? 's' : ''}` : ''} below` : 'Their class timetable isn’t on Xanadu yet')
+                    : (pin.count === 1 ? 'One ritual here, below' : `${pin.count} rituals here, below`)}
+                  {me && <span className="rr-far">{fmtMiles(miles(me, pin.spot))}</span>}
                 </span>
-                <button type="button" className="cal-chip" onClick={() => setPicked(null)}>Show all</button>
+                <span className="rt-place-links">
+                  {pin.studios?.filter((x) => x.link).map((x) => <a key={x.name} href={x.link} target="_blank" rel="noopener">{pin.studios.length > 1 ? `${x.name} schedule` : 'Their schedule'} ↗</a>)}
+                  <a href={`https://www.google.com/maps/dir/?api=1&destination=${pin.spot.lat},${pin.spot.lng}`} target="_blank" rel="noopener">Directions ↗</a>
+                  <button type="button" className="rt-place-see" onClick={() => document.querySelector('.rt-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See what’s on ↓</button>
+                </span>
               </div>
-            ) : <p className="cal-picked"><span>Tap a pin to see what’s on there. <b className="rt-key">◎</b> marks a studio: tap it for its classes.</span></p>}
+            ) : <p className="rt-map-hint">Tap a place to see its classes and rituals.</p>}
           </div>
         )}
 
