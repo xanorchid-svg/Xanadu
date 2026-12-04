@@ -140,7 +140,7 @@ function EventRow({ e, day, weekly, me }) {
         {running ? <><b className="rr-on">Ongoing</b><small>until {fmtDay(endOf(e), { month: 'short', day: 'numeric' })}</small></>
           : t ? <><b>{t[1]}</b><small>{(t[2] ?? '').toLowerCase()}</small></> : <small>Time tbc</small>}
       </span>
-      <FlyerThumb e={e} className="rr-pic" width={240} contain />
+      <FlyerThumb e={e} className="rr-pic is-flyer" width={480} />
       <span className="rr-body">
         <span className="rr-title">{e.title}</span>
         <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
