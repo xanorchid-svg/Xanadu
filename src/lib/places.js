@@ -40,6 +40,7 @@ const AREA_WORDS = [
 const VENUES = [
   [/\bharmony co-?op\b|\bla ventanita\b/, { lat: 9.9411, lng: -85.6646 }], // Harmony Co-Op Playground, behind La Ventanita
   [/\bharmony hotel\b|\bthe harmony\b|\bharmony healing\b/, { lat: 9.9430, lng: -85.6666 }],
+  [/\biguana surf\b|\bgilded iguana\b/, { lat: 9.9482, lng: -85.6700 }], // beach entrance by The Gilded Iguana (Iguana Surf), north Guiones: Friday drum circle and acro yoga
   [/\bwild ?child\b/, { lat: 9.9829, lng: -85.6585 }], // Wild Child Playgarden & Wildschooling
   [/\bnosara retreat center\b/, { lat: 9.9867, lng: -85.6666 }],
   [/\bbodhi tree\b/, { lat: 9.9409, lng: -85.6603 }],
