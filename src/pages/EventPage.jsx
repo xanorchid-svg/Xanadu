@@ -37,7 +37,7 @@ export default function EventPage({ id }) {
         <article className="cal cal-pad center">
           <h1 className="display center">This one has passed or moved.</h1>
           <p className="lede center deep-lede">See everything that’s coming up instead.</p>
-          <div className="closing-actions"><Button href="/rituals">See all rituals</Button></div>
+          <div className="closing-actions"><Button href="/gatherings">See all gatherings</Button></div>
         </article>
       </Shell>
     )
@@ -57,7 +57,7 @@ export default function EventPage({ id }) {
     <Shell>
       <article className="cal">
         <div className="ev">
-          <a href="/rituals" className="deep-back" data-cursor="hover">← All rituals</a>
+          <a href="/gatherings" className="deep-back" data-cursor="hover">← All gatherings</a>
           <div className="ev-grid">
             {e.photo_url && <div className="ev-poster"><img src={thumb(e.photo_url, 1000)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt={`Poster for ${e.title}`} /></div>}
             <div className="ev-info">
@@ -94,7 +94,7 @@ export default function EventPage({ id }) {
                 </div>
                 {link && <Button href={link} variant="ghost" target="_blank" onClick={() => logClick(e.id, 'link')}>Host’s page</Button>}
                 <button type="button" className="cal-chip" onClick={share}>{copied ? 'Link copied' : 'Share'}</button>
-                <button type="button" className="cal-chip ev-save" onClick={save} aria-haspopup="dialog" aria-label="Save this ritual">♡ Save</button>
+                <button type="button" className="cal-chip ev-save" onClick={save} aria-haspopup="dialog" aria-label="Save this gathering">♡ Save</button>
                 {contact && <button type="button" className="cal-chip" onClick={() => { logClick(e.id, 'going'); openJoin() }} aria-haspopup="dialog">I’m going</button>}
               </div>
               <p className="ev-note">Saving, reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>

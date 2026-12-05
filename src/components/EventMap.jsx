@@ -52,7 +52,7 @@ export default function EventMap({ pins, picked = null, onPick = () => {}, mini 
       const mk = L.marker([p.spot.lat, p.spot.lng], {
         title: p.title, riseOnHover: true, zIndexOffset: on ? 1000 : studio ? 500 : 0, keyboard: !mini,
         icon: label
-          // a named place: a pill with its mark, its name and how many rituals are there
+          // a named place: a pill with its mark, its name and how many gatherings are there
           ? L.divIcon({
             className: '',
             html: `<div class="xmap-tag${studio ? ' is-studio' : ''}${on ? ' xmap-on' : ''}"><i>${studio ? '◎' : '✦'}</i><span>${esc(label)}</span>${p.count ? `<b>${p.count}</b>` : ''}</div>`,
@@ -72,7 +72,7 @@ export default function EventMap({ pins, picked = null, onPick = () => {}, mini 
       if (lastFit.current === fitKey || !m.getSize().y) return
       lastFit.current = fitKey
       // open on the heart of Nosara (Guiones, Pelada, town); farther pins are a pinch away
-      // the big map opens close on Guiones, where most studios and rituals are, so the names don't overlap
+      // the big map opens close on Guiones, where most studios and gatherings are, so the names don't overlap
       const GUIONES = { lat: 9.9420, lng: -85.6650 }
       const near = mini ? [] : pts.filter(([lat, lng]) => miles(GUIONES, { lat, lng }) <= 1.4)
       const core = near.length > 2 ? near : pts.filter(([lat, lng]) => miles(NOSARA_CENTER, { lat, lng }) <= 3.5)

@@ -1,8 +1,8 @@
 /* global process */
 // Link previews for WhatsApp, Instagram, iMessage and the rest. The site is a single-page app, so link
 // previewers (which don't run JavaScript) would only ever see the home page's title and picture. This function
-// serves the same index.html with the right title, description and picture for one ritual (/event/:id) or for
-// the Rituals page, then the app loads as usual.
+// serves the same index.html with the right title, description and picture for one gathering (/event/:id) or for
+// the Gatherings page, then the app loads as usual.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -48,11 +48,11 @@ export default async function handler(req, res) {
   const html = await indexHtml(host)
   let meta = null
 
-  if (req.query.page === 'rituals') {
+  if (req.query.page === 'gatherings') {
     meta = {
-      title: 'Rituals in Nosara · Xanadu',
+      title: 'Gatherings in Nosara · Xanadu',
       description: 'Classes, circles, ceremonies, dance, breathwork and retreats around Nosara, Costa Rica. Open to everyone, updated every day.',
-      url: `${SITE}/rituals`, image: `${SITE}/og.jpg`,
+      url: `${SITE}/gatherings`, image: `${SITE}/og.jpg`,
     }
   } else if (/^[0-9a-f-]{36}$/i.test(req.query.id ?? '')) {
     try {

@@ -35,9 +35,11 @@ const ROUTES = {
   '/calendar': CalendarPage,
   '/events': CalendarPage,
   '/constellation': CalendarPage,
-  '/rituals': CalendarPage,
+  '/gatherings': CalendarPage,
   '/share': ShareRitualPage,
   '/list-your-ritual': ShareRitualPage,
+  '/rituals': CalendarPage,
+  '/list-your-gathering': ShareRitualPage,
   '/privacy': Privacy,
   '/terms': Terms,
 }
@@ -48,8 +50,8 @@ if (eventId) ROUTES[path] = () => <EventPage id={eventId} />
 const Page = ROUTES[path] ?? App
 if (!ROUTES[path]) window.history.replaceState(null, '', '/' + window.location.hash)
 if (path === '/creation') window.history.replaceState(null, '', '/story')
-if (['/events', '/calendar', '/constellation'].includes(path)) window.history.replaceState(null, '', '/rituals' + window.location.search)
-const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Rituals', '/events': 'Rituals', '/constellation': 'Rituals', '/rituals': 'Rituals · Nosara', '/share': 'List your ritual', '/list-your-ritual': 'List your ritual' }
+if (['/events', '/calendar', '/constellation', '/rituals'].includes(path)) window.history.replaceState(null, '', '/gatherings' + window.location.search)
+const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Gatherings', '/events': 'Gatherings', '/constellation': 'Gatherings', '/gatherings': 'Gatherings · Nosara', '/share': 'List your gathering', '/list-your-gathering': 'List your gathering' }
 if (titles[path]) document.title = `${titles[path]} — Xanadu`
 
 ReactDOM.createRoot(document.getElementById('root')).render(

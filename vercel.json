@@ -5,8 +5,12 @@
       "destination": "/api/event?id=:id"
     },
     {
+      "source": "/gatherings",
+      "destination": "/api/event?page=gatherings"
+    },
+    {
       "source": "/rituals",
-      "destination": "/api/event?page=rituals"
+      "destination": "/api/event?page=gatherings"
     },
     {
       "source": "/((?!api/).*)",

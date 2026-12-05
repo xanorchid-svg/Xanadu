@@ -83,7 +83,7 @@ export default function CalendarViews({ span, cursor, today, events, classes, on
         return (
           <button key={d} type="button" onClick={() => onOpenDay(d)} data-cursor="hover"
             className={`cv-cell ${out ? 'is-out' : ''} ${d === today ? 'is-today' : ''} ${d < today ? 'is-past' : ''} ${list.length ? 'has' : ''}`}
-            aria-label={`${fmtDay(d)}: ${list.length ? `${list.length} ritual${list.length > 1 ? 's' : ''}` : 'nothing yet'}`}>
+            aria-label={`${fmtDay(d)}: ${list.length ? `${list.length} gathering${list.length > 1 ? 's' : ''}` : 'nothing yet'}`}>
             <span className="cv-num">{at(d).getDate()}</span>
             <span className="cv-titles">
               {list.slice(0, 3).map((e) => <span key={e.id} className="cv-t">{e.title}</span>)}

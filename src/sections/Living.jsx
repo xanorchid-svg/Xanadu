@@ -49,7 +49,7 @@ export default function Living() {
           A few hours or a lifetime. Sound healing, breathwork, trainings, volunteer work and more. Tell us how long, how you'll spend your days and where you feel most alive, and we'll match you to where you belong.
         </Rise>
         <Rise className="living-links center" delay={0.3}>
-          <a href="/rituals" className="deep-link" data-cursor="hover"><span>See what’s on in Nosara</span><i>→</i></a>
+          <a href="/gatherings" className="deep-link" data-cursor="hover"><span>See what’s on in Nosara</span><i>→</i></a>
         </Rise>
       </div>
     </section>

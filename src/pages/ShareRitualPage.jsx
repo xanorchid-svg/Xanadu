@@ -18,7 +18,7 @@ const TYPES = CATEGORIES.map((c) => c.label).filter((l) => l !== 'Festivals & pa
 
 const EMPTY = { name: '', email: '', phone: '', role: '', title: '', start_date: '', end_date: '', start_time: '', end_time: '', venue: '', town: '', price_note: '', contact: '', link: '', description: '', types: [], trap: '' }
 
-/** List your ritual: anyone can share one. A person looks at it, and we email the sharer when it's live. */
+/** List your gathering: anyone can share one. A person looks at it, and we email the sharer when it's live. */
 export default function ShareRitualPage() {
   const [f, setF] = useState(EMPTY)
   const [state, setState] = useState('idle') // idle | sending | done
@@ -53,7 +53,7 @@ export default function ShareRitualPage() {
         <article className="cal cal-pad center share-done">
           <div className="join-done-mark"><Emblem electrons /></div>
           <h1 className="display center">Thank you{f.name ? `, ${f.name.trim().split(/\s+/)[0]}` : ''}.</h1>
-          <p className="lede center deep-lede">We received {f.title || 'your ritual'}. A person looks at every ritual before it goes up, and we’ll email you as soon as it’s live.</p>
+          <p className="lede center deep-lede">We received {f.title || 'your gathering'}. A person looks at every gathering before it goes up, and we’ll email you as soon as it’s live.</p>
           {f.role !== 'neither' && (
             <>
               <p className="body center narrow">While you wait: join Xanadu free as a {asSpace ? 'Container' : 'Facilitator'} to see who’s going, gather reviews, connect with people in the community and build the perfect ritual or retreat.</p>
@@ -63,7 +63,7 @@ export default function ShareRitualPage() {
               </div>
             </>
           )}
-          <p className="share-more"><a href="/rituals">See the Rituals calendar</a> · <button type="button" onClick={() => { setF({ ...EMPTY, name: f.name, email: f.email, phone: f.phone, role: f.role }); setState('idle') }}>Share another</button></p>
+          <p className="share-more"><a href="/gatherings">See the Gatherings calendar</a> · <button type="button" onClick={() => { setF({ ...EMPTY, name: f.name, email: f.email, phone: f.phone, role: f.role }); setState('idle') }}>Share another</button></p>
         </article>
       </Shell>
     )
@@ -74,7 +74,7 @@ export default function ShareRitualPage() {
       <article className="cal">
         <header className="cal-hero is-compact">
           <p className="eyebrow center">Free · for everyone in Nosara</p>
-          <h1 className="display center">List your <Shimmer>ritual</Shimmer></h1>
+          <h1 className="display center">List your <Shimmer>gathering</Shimmer></h1>
           <p className="cal-sub center">Classes, circles, ceremonies, workshops and retreats. A person looks at every one, and we’ll email you when it’s live.</p>
         </header>
 
@@ -101,7 +101,7 @@ export default function ShareRitualPage() {
           </fieldset>
 
           <fieldset className="share-sec">
-            <legend>The ritual</legend>
+            <legend>The gathering</legend>
             <label className="field"><span>Name</span><input required minLength={3} maxLength={160} value={f.title} onChange={set('title')} placeholder="Full moon sound bath" /></label>
             <div className="share-grid">
               <label className="field"><span>Date</span><input required type="date" min={today} value={f.start_date} onChange={set('start_date')} /></label>
@@ -138,7 +138,7 @@ export default function ShareRitualPage() {
 
           {error && <p className="join-error" role="alert">{error}</p>}
           <div className="share-submit">
-            <button type="submit" className="btn btn-pearl" disabled={state === 'sending'} data-cursor="hover"><span className="btn-label">{state === 'sending' ? 'Sending…' : 'Share my ritual'}</span></button>
+            <button type="submit" className="btn btn-pearl" disabled={state === 'sending'} data-cursor="hover"><span className="btn-label">{state === 'sending' ? 'Sending…' : 'Share my gathering'}</span></button>
             <p className="join-fine">Free to list. We may edit for clarity. <a href={LINKS.terms}>Terms</a> · <a href={LINKS.privacy}>Privacy</a></p>
           </div>
         </form>

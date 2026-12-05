@@ -280,7 +280,7 @@ export function downloadIcs(e, pageUrl) {
   const t = calTimes(e)
   const esc = (s = '') => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1')
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Xanadu//Rituals//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Xanadu//Gatherings//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
     `UID:${e.id}@dreamxanadu.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
     t.allDay ? `DTSTART;VALUE=DATE:${t.a}` : `DTSTART:${t.a}`, t.allDay ? `DTEND;VALUE=DATE:${t.b}` : `DTEND:${t.b}`,
     `SUMMARY:${esc(e.title)}`, `LOCATION:${esc([e.venue, e.town, 'Costa Rica'].filter(Boolean).join(', '))}`,
@@ -289,7 +289,7 @@ export function downloadIcs(e, pageUrl) {
   const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `${(e.title || 'ritual').replace(/[^\w]+/g, '-').toLowerCase()}.ics`
+  a.download = `${(e.title || 'gathering').replace(/[^\w]+/g, '-').toLowerCase()}.ics`
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }

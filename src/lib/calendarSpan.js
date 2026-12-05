@@ -1,4 +1,4 @@
-// Day, week and month ranges for the Rituals calendar.
+// Day, week and month ranges for the Gatherings calendar.
 import { addDays, at, fmtDay, iso } from './events'
 
 export const SPANS = ['Day', 'Week', 'Month']

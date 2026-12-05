@@ -76,7 +76,7 @@ function ListFab() {
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [])
-  return <a href="/share" className={`rt-fab ${hidden ? 'is-hidden' : ''}`} aria-label="List your ritual for free">+ List yours</a>
+  return <a href="/share" className={`rt-fab ${hidden ? 'is-hidden' : ''}`} aria-label="List your gathering for free">+ List yours</a>
 }
 
 /** The whole flyer, on top of the page. */
@@ -136,11 +136,11 @@ const partOf = (e) => {
   return m < 11 * 60 ? 'Morning' : m < 14 * 60 ? 'Midday' : m < 17 * 60 ? 'Afternoon' : 'Evening'
 }
 const PARTS = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Time to be confirmed']
-/** The same ritual on more than one date: a weekly or regular gathering. */
+/** The same gathering on more than one date: a weekly or regular gathering. */
 const seriesKey = (e) => `${(e.title ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}|${(e.venue ?? '').toLowerCase().slice(0, 12)}`
 const weekdayPlural = (d) => `${fmtDay(d, { weekday: 'long' })}s`
 
-/** One ritual as a row: the time big on the left, what and where in the middle, a small picture on the right. */
+/** One gathering as a row: the time big on the left, what and where in the middle, a small picture on the right. */
 function EventRow({ e, day, weekly, me }) {
   const spot = me ? spotOf(e) : null
   const verified = !!(e.space_id || e.facilitator_id)
@@ -195,7 +195,7 @@ function RetreatList({ list }) {
   ))
 }
 
-/** A day's rituals, in morning, afternoon and evening. */
+/** A day's gatherings, in morning, afternoon and evening. */
 function DayBlock({ day, list, classes, title, series, timed, openClasses, me }) {
   const now = timed ? [] : list.filter((e) => e.start_date < day)
   const rest = list.filter((e) => e.start_date >= day)
@@ -281,7 +281,7 @@ export default function CalendarPage() {
   const shareView = async () => {
     const url = window.location.href
     try {
-      if (navigator.share) await navigator.share({ title: 'Rituals in Nosara · Xanadu', url })
+      if (navigator.share) await navigator.share({ title: 'Gatherings in Nosara · Xanadu', url })
       else { await navigator.clipboard.writeText(url); setViewCopied(true); setTimeout(() => setViewCopied(false), 2000) }
     } catch { /* closed */ }
   }
@@ -321,7 +321,7 @@ export default function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [matches, a, b, nowMin])
 
-  // rituals that come back again and again: on "Upcoming" they sit once on the Every week shelf
+  // gatherings that come back again and again: on "Upcoming" they sit once on the Every week shelf
   const series = useMemo(() => {
     const by = new Map()
     for (const e of matches) { if (!e.start_date || (e.end_date && e.end_date !== e.start_date)) continue; const k = seriesKey(e); by.set(k, [...(by.get(k) ?? []), e]) }
@@ -337,7 +337,7 @@ export default function CalendarPage() {
     return s <= nowMin && nowMin < end
   }), [matches, today, nowMin])
 
-  // every studio has a pin, with or without rituals there; classes come from its timetable
+  // every studio has a pin, with or without gatherings there; classes come from its timetable
   const studios = useMemo(() => {
     const out = []
     for (const st of STUDIOS) {
@@ -361,7 +361,7 @@ export default function CalendarPage() {
       p.count += 1
       p.place = s.exact ? e.venue || s.label : s.label
       if (!p.studios) p.label = shortName(p.place)
-      p.title = p.count > 1 ? `${p.count} rituals · ${p.place}` : `${e.title} · ${p.place}`
+      p.title = p.count > 1 ? `${p.count} gatherings · ${p.place}` : `${e.title} · ${p.place}`
       by.set(k, p)
     }
     for (const st of studios) {
@@ -370,7 +370,7 @@ export default function CalendarPage() {
       p.studios = [...(p.studios ?? []), st]
       p.place = p.studios.map((x) => x.name).join(' & ')
       p.label = p.studios.map((x) => shortName(x.name)).join(' & ')
-      p.title = `${p.place} · classes${p.count ? ` and ${p.count} ritual${p.count > 1 ? 's' : ''}` : ''}`
+      p.title = `${p.place} · classes${p.count ? ` and ${p.count} gathering${p.count > 1 ? 's' : ''}` : ''}`
       by.set(k, p)
     }
     return [...by.values()]
@@ -389,7 +389,7 @@ export default function CalendarPage() {
       .filter((c) => { if (!far || !me) return true; const s = locate(c.venue ?? '', c.town ?? ''); return s && miles(me, s) <= far })
   }, [studioClasses, types, q, a, b, today, free, times, far, me])
 
-  // the days to list, each with its rituals (regulars too, marked Weekly)
+  // the days to list, each with its gatherings (regulars too, marked Weekly)
   const days = useMemo(() => {
     const list = pin ? shown.filter((e) => { const s = spotOf(e); return s && spotKey(s) === pin.key }) : shown
     const by = new Map()
@@ -427,9 +427,9 @@ export default function CalendarPage() {
         <div className="rt-bar">
           <div className="rt-inner">
             <div className="rt-head">
-              <h1 className="rt-title"><Shimmer>Rituals</Shimmer> <span>· Nosara, Costa Rica</span></h1>
+              <h1 className="rt-title"><Shimmer>Gatherings</Shimmer> <span>· Nosara, Costa Rica</span></h1>
               <p className="rt-tagline">weaving your xanadu one ritual at a time</p>
-              <a href="/share" className="rt-list-pill" data-cursor="hover">+ List your ritual</a>
+              <a href="/share" className="rt-list-pill" data-cursor="hover">+ List your gathering</a>
             </div>
             <div className="rt-days" role="group" aria-label="When">
               <button type="button" className={`rt-day is-wide ${day === 'all' ? 'is-on' : ''}`} aria-pressed={day === 'all'} onClick={() => pickDay('all')}><b>Upcoming</b><small>All</small></button>
@@ -527,7 +527,7 @@ export default function CalendarPage() {
 
             {searching && (
               <label className="cal-search rt-search">
-                <span className="sr-only">Search rituals</span>
+                <span className="sr-only">Search gatherings</span>
                 <input autoFocus type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cacao, ecstatic dance, Guiones…" />
               </label>
             )}
@@ -536,7 +536,7 @@ export default function CalendarPage() {
 
         {asking && (
           <div className="rt-ask iri-border" role="dialog" aria-label="Use your location">
-            <p className="rt-ask-h">See how far each ritual is from you</p>
+            <p className="rt-ask-h">See how far each gathering is from you</p>
             <p className="rt-ask-b">Xanadu uses your location only on this page, to show distances and what’s near you on the map. It isn’t saved or shared.</p>
             <div className="rt-ask-a">
               <button type="button" className="cal-chip is-on" onClick={locate_}>Use my location</button>
@@ -584,7 +584,7 @@ export default function CalendarPage() {
             <Suspense fallback={<div className="xmap" />}>
               <EventMap pins={pins} picked={picked} onPick={setPicked} me={me} />
             </Suspense>
-            <div className="rt-legend" aria-hidden="true"><span><i className="is-studio">◎</i>Studio</span><span><i>✦</i>Ritual</span><span><i className="is-area" />Area only</span></div>
+            <div className="rt-legend" aria-hidden="true"><span><i className="is-studio">◎</i>Studio</span><span><i>✦</i>Gathering</span><span><i className="is-area" />Area only</span></div>
             {!me && <button type="button" className="rt-me-btn" onClick={wantLocation}>◉ Near me</button>}
             {pin ? (
               <div className="rt-place iri-border">
@@ -594,8 +594,8 @@ export default function CalendarPage() {
                 </div>
                 <span className="rt-place-sub">
                   {pin.studios?.length
-                    ? (pin.studios.some((x) => x.has) ? `Studio classes${pin.count ? ` and ${pin.count} ritual${pin.count > 1 ? 's' : ''}` : ''} below` : 'Their class timetable isn’t on Xanadu yet')
-                    : (pin.count === 1 ? 'One ritual here, below' : `${pin.count} rituals here, below`)}
+                    ? (pin.studios.some((x) => x.has) ? `Studio classes${pin.count ? ` and ${pin.count} gathering${pin.count > 1 ? 's' : ''}` : ''} below` : 'Their class timetable isn’t on Xanadu yet')
+                    : (pin.count === 1 ? 'One gathering here, below' : `${pin.count} gatherings here, below`)}
                   {me && <span className="rr-far">{fmtMiles(miles(me, pin.spot))}</span>}
                 </span>
                 <span className="rt-place-links">
@@ -604,7 +604,7 @@ export default function CalendarPage() {
                   <button type="button" className="rt-place-see" onClick={() => document.querySelector('.rt-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See what’s on ↓</button>
                 </span>
               </div>
-            ) : <p className="rt-map-hint">Tap a place to see its classes and rituals.</p>}
+            ) : <p className="rt-map-hint">Tap a place to see its classes and gatherings.</p>}
           </div>
         )}
 
@@ -729,7 +729,7 @@ export function CalendarJoin() {
       </Rise>
       <Rise className="closing-actions" delay={0.25}>
         <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu free</Button>
-        <Button href="/share" variant="ghost">List your ritual free</Button>
+        <Button href="/share" variant="ghost">List your gathering free</Button>
       </Rise>
     </section>
   )
