@@ -1886,3 +1886,26 @@ html.modal-open { overflow: hidden; }
 .rc-pic .pic-bg { display: none; }
 .rc-pic.is-contain { background: #0e1828; padding: 10px; }
 .rc-pic.is-contain img:not(.pic-bg) { border-radius: 8px; }
+
+/* ---------- Rituals: no big title; a slim label in the sticky bar ---------- */
+.cal > .rt-bar:first-child { margin-top: 76px; }
+.rt-bar { top: 64px; }
+.rt-head { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.rt-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.1; white-space: nowrap; }
+.rt-title span { font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-soft); margin-left: 4px; vertical-align: middle; }
+.rt-tagline { margin: 0; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ivory-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rt-list-pill { margin-left: auto; flex-shrink: 0; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--sans); color: var(--navy); background: var(--iri-pearl); white-space: nowrap; }
+.nav-links a.is-here, .nav-cal.is-here { color: var(--navy); background: var(--iri-pearl); padding: 6px 12px; border-radius: 999px; }
+.nav-links a.is-here::after { display: none; }
+.rt-fab { display: none; }
+@media (max-width: 900px) { .rt-tagline { display: none; } }
+@media (max-width: 760px) {
+  .cal > .rt-bar:first-child { margin-top: 68px; }
+  .rt-bar { top: 60px; }
+  .rt-head { gap: 8px; }
+  .rt-title { font-size: 1.35rem; }
+  .rt-title span { font-size: 10.5px; letter-spacing: .12em; }
+  .rt-list-pill { display: none; }
+  .rt-fab { display: inline-flex; position: fixed; z-index: 55; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 12px 18px; border-radius: 999px; font: 700 14px var(--sans); color: var(--navy); background: var(--iri-pearl); box-shadow: 0 10px 28px rgba(0, 0, 0, .45); transition: transform .3s ease, opacity .3s ease; }
+  .rt-fab.is-hidden { transform: translateY(90px); opacity: 0; pointer-events: none; }
+}

@@ -67,6 +67,18 @@ function FlyerThumb({ e, className, width, contain = false }) {
   )
 }
 
+/** On phones: a small "List yours" button that tucks away while you scroll down and comes back when you scroll up. */
+function ListFab() {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const on = () => { const y = window.scrollY; if (Math.abs(y - last) > 8) { setHidden(y > last && y > 300); last = y } }
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  return <a href="/share" className={`rt-fab ${hidden ? 'is-hidden' : ''}`} aria-label="List your ritual for free">+ List yours</a>
+}
+
 /** The whole flyer, on top of the page. */
 function FlyerView() {
   const [f, setF] = useState(null)
@@ -412,15 +424,13 @@ export default function CalendarPage() {
   return (
     <Shell>
       <article className="cal">
-        <header className="cal-hero is-compact">
-          <p className="eyebrow center">Now in Nosara, Costa Rica</p>
-          <Reveal as="h1" className="display center"><Shimmer>Rituals</Shimmer></Reveal>
-          <Rise as="p" className="cal-sub center" delay={0.2}>weaving your xanadu one ritual at a time</Rise>
-          <p className="rt-list-own center"><a href="/share" data-cursor="hover">Hold a ritual? List it free →</a></p>
-        </header>
-
         <div className="rt-bar">
           <div className="rt-inner">
+            <div className="rt-head">
+              <h1 className="rt-title"><Shimmer>Rituals</Shimmer> <span>· Nosara, Costa Rica</span></h1>
+              <p className="rt-tagline">weaving your xanadu one ritual at a time</p>
+              <a href="/share" className="rt-list-pill" data-cursor="hover">+ List your ritual</a>
+            </div>
             <div className="rt-days" role="group" aria-label="When">
               <button type="button" className={`rt-day is-wide ${day === 'all' ? 'is-on' : ''}`} aria-pressed={day === 'all'} onClick={() => pickDay('all')}><b>Upcoming</b><small>All</small></button>
               {strip.map((d, i) => (
@@ -648,6 +658,7 @@ export default function CalendarPage() {
         {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
         <CalendarJoin />
         <FlyerView />
+        <ListFab />
       </article>
     </Shell>
   )
