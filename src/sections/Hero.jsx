@@ -36,7 +36,7 @@ export default function Hero() {
   // which photos have finished loading (they stay mounted once loaded, so they never blink out)
   const [loaded, setLoaded] = useState(() => new Set())
   const loadedRef = useRef(loaded)
-  loadedRef.current = loaded
+  useEffect(() => { loadedRef.current = loaded }, [loaded])
   const markLoaded = (n) => setLoaded((cur) => (cur.has(n) ? cur : new Set(cur).add(n)))
 
   // the next photo to fetch: the first one after the current that hasn't loaded yet

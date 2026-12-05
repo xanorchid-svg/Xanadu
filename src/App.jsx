@@ -13,15 +13,15 @@ import AppShowcase from './sections/AppShowcase'
 import Join from './sections/Join'
 import Closing from './sections/Closing'
 
-// The story, in order: feel it → why it exists → what it is → what's open to all (the gatherings) → what members get → what makes it different →
+// The story, in order: feel it → what's on this week (the gatherings lead) → why it exists → what it is → what members get → what makes it different →
 // try it → who it's for → how it grows → where → what's coming → who we need first → join → close
 export default function App() {
   return (
     <Shell home>
       <Hero />
+      <OpenToAll />
       <Why />
       <Living />
-      <OpenToAll />
       <Members />
       <Pillars />
       <DesignStay />
