@@ -39,7 +39,8 @@ const AREA_WORDS = [
 /** Regular venues with their own point on the map, from Google Maps (Nov 2026). Most specific first. */
 const VENUES = [
   [/\bharmony co-?op\b|\bla ventanita\b/, { lat: 9.9411, lng: -85.6646 }], // Harmony Co-Op Playground, behind La Ventanita
-  [/\bharmony hotel\b|\bthe harmony\b/, { lat: 9.9430, lng: -85.6666 }],
+  [/\bharmony hotel\b|\bthe harmony\b|\bharmony healing\b/, { lat: 9.9430, lng: -85.6666 }],
+  [/\biguana surf\b|\bgilded iguana\b/, { lat: 9.9482, lng: -85.6700 }], // beach entrance by The Gilded Iguana (Iguana Surf), north Guiones: Friday drum circle and acro yoga
   [/\bwild ?child\b/, { lat: 9.9829, lng: -85.6585 }], // Wild Child Playgarden & Wildschooling
   [/\bnosara retreat center\b/, { lat: 9.9867, lng: -85.6666 }],
   [/\bbodhi tree\b/, { lat: 9.9409, lng: -85.6603 }],
@@ -83,3 +84,13 @@ export function miles(a, b) {
   return 3958.8 * 2 * Math.asin(Math.sqrt(h))
 }
 export const spotKey = (s) => `${s.lat.toFixed(4)},${s.lng.toFixed(4)}`
+
+/** Studios with their own pin on the map. Classes come from studio_classes; a studio we hold no timetable for yet still gets its pin. */
+export const STUDIOS = [
+  { name: 'Bodhi Tree', venue: 'Bodhi Tree Yoga Resort', town: 'Guiones', link: 'https://bodhitreeyogaresort.com/class-schedule' },
+  { name: 'Pilates Nosara', venue: 'Pilates Nosara at Bodhi Tree', town: 'Guiones' },
+  { name: 'Norte', venue: 'Norte Nosara', town: 'Playa Guiones', link: 'https://nortenosara.com/movement-schedule' },
+  { name: 'Nalu Studio', venue: 'Nalu Studio', town: 'Playa Guiones', link: 'https://nalunosara.com/studio' },
+  { name: 'Harmony Healing Centre', venue: 'Harmony Healing Centre', town: 'Playa Guiones', link: 'https://harmonynosara.com/healing-centre' },
+  { name: 'Nanku', venue: 'Nanku', town: 'Nosara' },
+]

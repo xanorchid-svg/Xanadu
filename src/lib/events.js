@@ -234,3 +234,62 @@ export function classesBetween(classes, a, b) {
   }
   return out.sort((x, y) => x.date.localeCompare(y.date) || minutes(x.start_time) - minutes(y.start_time))
 }
+
+/**
+ * Can someone join a multi-day event partway through? Only when it's sold by the session (drop-ins, a weekly series).
+ * A retreat or program paid up front shows on its first day only, never as "ongoing" (Xan, Dec 3, 2026).
+ */
+export const joinMidway = (e) => /\b(drop[- ]?ins?|per (session|class|week|day)|each (session|class|week)|weekly|pay as you go)\b/i
+  .test(`${e.price_note ?? ''} ${e.description ?? ''}`)
+/** Still worth showing on a date after it began? */
+export const showsAfterStart = (e) => !e.end_date || e.end_date === e.start_date || joinMidway(e)
+
+/* ---------- Counting what Xanadu sends each host (WhatsApp taps, directions, add to calendar...) ---------- */
+export function logClick(eventId, kind, studio = '') {
+  try { supabase.rpc('log_event_click', { p_event: eventId || null, p_kind: kind, p_studio: studio }).then(() => {}, () => {}) } catch { /* never block the tap */ }
+}
+
+/* ---------- Smaller pictures: flyers stored in Supabase come back resized, so lists load fast on phone data ---------- */
+export function thumb(url = '', width = 240) {
+  if (!url || !url.includes('/storage/v1/object/public/')) return url
+  return `${url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}${url.includes('?') ? '&' : '?'}width=${width}&quality=75&resize=contain`
+}
+
+/* ---------- Add to calendar ---------- */
+const hhmm = (t = '') => {
+  const m = minutes(t)
+  return m >= 24 * 60 ? null : `${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}00`
+}
+const compact = (d) => d.replaceAll('-', '')
+/** Start and end in Costa Rica time (UTC−6, no daylight saving), as calendar timestamps; all-day when no time is set. */
+function calTimes(e) {
+  const start = hhmm(e.start_time)
+  const endDate = e.end_date || e.start_date
+  if (!start) return { allDay: true, a: compact(e.start_date), b: compact(addDays(endDate, 1)) }
+  let end = hhmm(e.end_time)
+  if (!end) { const m = Math.min(minutes(e.start_time) + 90, 23 * 60 + 59); end = `${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}00` }
+  const utc = (d, t) => { const x = new Date(`${d}T${t.slice(0, 2)}:${t.slice(2, 4)}:00-06:00`); return x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '') }
+  return { allDay: false, a: utc(e.start_date, start), b: utc(endDate, end) }
+}
+export function googleCalendarUrl(e, pageUrl) {
+  const t = calTimes(e)
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: `${t.a}/${t.b}`, details: `${e.description ?? ''}\n\n${pageUrl}`.trim(), location: [e.venue, e.town, 'Costa Rica'].filter(Boolean).join(', '), ctz: 'America/Costa_Rica' })
+  return `https://calendar.google.com/calendar/render?${p}`
+}
+export function downloadIcs(e, pageUrl) {
+  const t = calTimes(e)
+  const esc = (s = '') => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1')
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Xanadu//Gatherings//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:${e.id}@dreamxanadu.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
+    t.allDay ? `DTSTART;VALUE=DATE:${t.a}` : `DTSTART:${t.a}`, t.allDay ? `DTEND;VALUE=DATE:${t.b}` : `DTEND:${t.b}`,
+    `SUMMARY:${esc(e.title)}`, `LOCATION:${esc([e.venue, e.town, 'Costa Rica'].filter(Boolean).join(', '))}`,
+    `DESCRIPTION:${esc(`${e.description ?? ''}\n\n${pageUrl}`.trim())}`, `URL:${pageUrl}`, 'END:VEVENT', 'END:VCALENDAR',
+  ]
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `${(e.title || 'gathering').replace(/[^\w]+/g, '-').toLowerCase()}.ics`
+  document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}

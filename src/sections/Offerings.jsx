@@ -2,12 +2,12 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import { LINKS } from '../lib/links'
-import { iso, minutes, useEvents } from '../lib/events'
+import { iso, minutes, showsAfterStart, useEvents } from '../lib/events'
 import EventCard from '../components/EventCard'
 
 /** What anyone can open today, no account needed. */
 const OPEN = [
-  { t: 'The Rituals calendar', d: 'Classes, circles, ceremonies, dance, breathwork and retreats around Nosara, with a map and filters for every kind of practice.' },
+  { t: 'The Gatherings calendar', d: 'Classes, circles, ceremonies, dance, breathwork and retreats around Nosara, with a map and filters for every kind of practice.' },
   { t: 'Every detail', d: 'When and where, the price, and how to reach the host directly.' },
   { t: 'Studio classes', d: 'Daily yoga, Pilates and movement schedules from the studios themselves.' },
   { t: 'Design your stay', d: 'How long, how you’d spend your days, and where you feel most alive.' },
@@ -15,17 +15,17 @@ const OPEN = [
 
 /** What a free account opens. */
 const MEMBER = [
-  { t: 'See who’s going', d: 'Say you’re going to a ritual and see who else will be there.', c: ['#E09AC4', '#B58BE0'] },
+  { t: 'See who’s going', d: 'Say you’re going to a gathering and see who else will be there.', c: ['#E09AC4', '#B58BE0'] },
   { t: 'Chat with the community', d: 'Talk with the people going, and meet the community near you before you arrive.', c: ['#6FB7BF', '#8F9BE6'] },
   { t: 'One-on-one sessions', d: 'Private sessions with personally reviewed guides: bodywork, massage, somatic therapy, coaching and healing.', c: ['#9DBB7A', '#6FB7BF'] },
-  { t: 'Reviews', d: 'Reviews are for members. Sign up free to read what people who went really thought of a guide, a space or a ritual, and to share your own.', c: ['#E8BF8A', '#E09AC4'] },
-  { t: 'Matched to you', d: 'Tell us your stay and we’ll match you to the spaces, guides and rituals that fit.', c: ['#B58BE0', '#E8BF8A'] },
+  { t: 'Reviews', d: 'Reviews are for members. Sign up free to read what people who went really thought of a guide, a space or a gathering, and to share your own.', c: ['#E8BF8A', '#E09AC4'] },
+  { t: 'Matched to you', d: 'Tell us your stay and we’ll match you to the spaces, guides and gatherings that fit.', c: ['#B58BE0', '#E8BF8A'] },
   { t: 'Message hosts', d: 'Ask a space or a guide anything, all in one place.', c: ['#8F9BE6', '#9DBB7A'] },
 ]
 
 /** Three ways in, all free. */
 const DOORS = [
-  { role: 'Seeker', line: 'Looking for a ritual, a practice, a place or a way of living.', cta: 'Sign up free' },
+  { role: 'Seeker', line: 'Looking for a gathering, a practice, a place or a way of living.', cta: 'Sign up free' },
   { role: 'Container', line: 'You hold a retreat space, a studio, a village or land with community.', cta: 'Apply free', href: LINKS.container },
   { role: 'Facilitator', line: 'You guide sessions, classes, retreats or trainings.', cta: 'Apply free', href: LINKS.facilitator },
 ]
@@ -40,14 +40,14 @@ export function OpenToAll() {
   // anything later today still counts; what has already finished today doesn't
   const notOver = (e) => e.start_date > today || minutes(e.end_time || e.start_time || '') > nowMin
   const starting = events.filter((e) => e.start_date && e.start_date >= today && notOver(e))
-  const next = [...starting, ...events.filter((e) => !starting.includes(e) && e.start_date !== today)].slice(0, 4)
+  const next = [...starting, ...events.filter((e) => !starting.includes(e) && e.start_date !== today && showsAfterStart(e))].slice(0, 4)
   return (
     <section id="open" className="offer">
       <div className="wrap">
         <p className="eyebrow center">Open to everyone · Now in Nosara, Costa Rica</p>
         <Reveal className="display center">No account <Shimmer>needed</Shimmer>.</Reveal>
         <Rise as="p" className="body center narrow">
-          Start with the rituals. Everything happening around Nosara is gathered in one calendar, open to anyone, so you can find your way in before you ever sign up.
+          Start with the gatherings. Everything happening around Nosara is in one calendar, open to anyone, so you can find your way in before you ever sign up.
         </Rise>
 
         <div className="offer-grid">
@@ -66,9 +66,10 @@ export function OpenToAll() {
             ) : next.length ? (
               <div className="offer-events">{next.map((e) => <EventCard key={e.id} e={e} showDate />)}</div>
             ) : (
-              <p className="body">New rituals are added every week.</p>
+              <p className="body">New gatherings are added every week.</p>
             )}
-            <a href="/rituals" className="deep-link offer-all" data-cursor="hover"><span>See all rituals</span><i>→</i></a>
+            <a href="/gatherings" className="deep-link offer-all" data-cursor="hover"><span>See all gatherings</span><i>→</i></a>
+            <a href="/share" className="deep-link offer-all" data-cursor="hover"><span>List your gathering free</span><i>→</i></a>
           </Rise>
         </div>
       </div>

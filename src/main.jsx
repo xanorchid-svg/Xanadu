@@ -11,9 +11,14 @@ const LivingNetworkPage = lazy(() => import('./pages/LivingNetworkPage.jsx'))
 const ApplyPage = lazy(() => import('./pages/ApplyPage.jsx'))
 const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'))
 const EventPage = lazy(() => import('./pages/EventPage.jsx'))
+const ShareRitualPage = lazy(() => import('./pages/ShareRitualPage.jsx'))
 const Privacy = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.Terms })))
 import './styles.css'
+import { inject } from '@vercel/analytics'
+
+// page views, counted by Vercel (free tier, no cookies); turn it on under the project's Analytics tab
+inject()
 
 // A tiny router: the home page plus the "dive deeper" pages.
 // Old addresses (/seeker, /creation…) land on the closest new page.
@@ -30,7 +35,11 @@ const ROUTES = {
   '/calendar': CalendarPage,
   '/events': CalendarPage,
   '/constellation': CalendarPage,
+  '/gatherings': CalendarPage,
+  '/share': ShareRitualPage,
+  '/list-your-ritual': ShareRitualPage,
   '/rituals': CalendarPage,
+  '/list-your-gathering': ShareRitualPage,
   '/privacy': Privacy,
   '/terms': Terms,
 }
@@ -41,8 +50,8 @@ if (eventId) ROUTES[path] = () => <EventPage id={eventId} />
 const Page = ROUTES[path] ?? App
 if (!ROUTES[path]) window.history.replaceState(null, '', '/' + window.location.hash)
 if (path === '/creation') window.history.replaceState(null, '', '/story')
-if (['/events', '/calendar', '/constellation'].includes(path)) window.history.replaceState(null, '', '/rituals' + window.location.search)
-const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Rituals', '/events': 'Rituals', '/constellation': 'Rituals', '/rituals': 'Rituals · Nosara' }
+if (['/events', '/calendar', '/constellation', '/rituals'].includes(path)) window.history.replaceState(null, '', '/gatherings' + window.location.search)
+const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Gatherings', '/events': 'Gatherings', '/constellation': 'Gatherings', '/gatherings': 'Gatherings · Nosara', '/share': 'List your gathering', '/list-your-gathering': 'List your gathering' }
 if (titles[path]) document.title = `${titles[path]} — Xanadu`
 
 ReactDOM.createRoot(document.getElementById('root')).render(

@@ -1,7 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/event/:id",
+      "destination": "/api/event?id=:id"
+    },
+    {
+      "source": "/gatherings",
+      "destination": "/api/event?page=gatherings"
+    },
+    {
+      "source": "/rituals",
+      "destination": "/api/event?page=gatherings"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],
@@ -29,7 +41,7 @@
       "headers": [
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+          "value": "camera=(), geolocation=(self), microphone=(), payment=(), usb=()"
         },
         {
           "key": "Strict-Transport-Security",
@@ -49,5 +61,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/event.js": {
+      "includeFiles": "dist/index.html",
+      "maxDuration": 10
+    }
+  }
 }

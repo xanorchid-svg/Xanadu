@@ -3,7 +3,7 @@
 // Free-licensed Unsplash photos; to swap one, change its id.
 export const MOMENTS = [
   { id: 'photo-1593811167562-9cef47bfc4d7', tag: 'Sound', line: 'One note, held long' },
-  { id: 'photo-1758466873790-c8df1fada4ea', tag: 'Ritual', line: 'An altar of bowls and blossoms' },
+  { id: 'photo-1758466873790-c8df1fada4ea', tag: 'Gathering', line: 'An altar of bowls and blossoms' },
   { id: 'photo-1778694276998-4cfd1f84bfe1', tag: 'Rest', line: 'Lying in sound' },
   { id: 'photo-1742495455270-3b714e59c98a', tag: 'Ceremony', line: 'Cacao, shared between hands' },
   { id: 'photo-1572930621326-f5297aeccc6b', tag: 'Fire', line: 'A circle around the fire' },
