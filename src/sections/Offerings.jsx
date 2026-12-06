@@ -106,7 +106,7 @@ export function Members() {
             </Rise>
           ))}
         </div>
-        <p className="offer-fine">No fees to join or apply. Seekers come in as the doors open, and your account holds your place. Every Container and Facilitator is personally reviewed.</p>
+        <p className="offer-fine">No fees to join or apply. One-on-one sessions open soon, as our first Facilitators join. Every Container and Facilitator is personally reviewed.</p>
       </div>
     </section>
   )

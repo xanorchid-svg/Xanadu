@@ -16,7 +16,7 @@ export default function Founding() {
               We begin with the people and places we <Shimmer>already trust</Shimmer>.
             </Reveal>
             <Rise as="p" className="body">
-              A founding circle of spaces and guides, gathered by hand. Applying is free, and every application is reviewed personally. When the circle feels complete, we open Xanadu to Seekers. Not before.
+              A founding circle of spaces and guides, gathered by hand. Applying is free, and every application is reviewed personally. Seekers can already find gatherings, see who's going and read reviews; one-on-one sessions open as our first guides join.
             </Rise>
             <Rise className="origin-actions" delay={0.1}>
               <Button href={LINKS.container}>Apply free as a Container</Button>

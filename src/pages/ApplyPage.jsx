@@ -34,7 +34,7 @@ const COPY = {
 const EMPTY = {
   name: '', space_name: '', country: '', region: '', town: '', phone: '', heard: '', heard_other: '',
   space_about: '', about: '', practices: [], lifestyle: [], volunteer_exchange: false, volunteer_details: '',
-  sleeps: '', mats: '', rooms: '', kitchen: '', getting_here: '', links: '', languages: '',
+  sleeps: '', mats: '', rooms: '', kitchen: '', getting_here: '', links: '', instagram: '', offering: '', languages: '',
   trainings: [{ title: '', school: '', year: '' }], references: [{ name: '', contact: '' }], insurance: '', proof: '', agreed: false,
   photos_found: [], photos: [],
 }
@@ -210,6 +210,9 @@ export default function ApplyPage({ role }) {
       ? { ...base, space_name: f.space_name, country: f.country, space_about: f.space_about, lifestyle: f.lifestyle, volunteer_exchange: f.volunteer_exchange,
           volunteer_details: f.volunteer_exchange ? f.volunteer_details : '', sleeps: f.sleeps, mats: f.mats, rooms: f.rooms, kitchen: f.kitchen, getting_here: f.getting_here }
       : { ...base, about: f.about, languages: f.languages, insurance: f.insurance,
+          // website, Instagram and the sessions they'd offer go to the team with the application (Dec 5, 2026)
+          links: [f.links.trim() && `Website: ${f.links.trim()}`, f.instagram.trim() && `Instagram: ${f.instagram.trim()}`].filter(Boolean).join(' · '),
+          proof: [f.proof.trim(), f.offering.trim() && `Sessions they’d offer: ${f.offering.trim()}`].filter(Boolean).join('\n\n'),
           trainings: f.trainings.filter((t) => t.title.trim()), references: f.references.filter((r) => r.name.trim() && r.contact.trim()) }
   }
   const send = async () => {
@@ -374,7 +377,9 @@ export default function ApplyPage({ role }) {
                     <Group label="What you offer"><Chips options={PRACTICES.filter((p) => p !== 'Residencies')} value={f.practices} onChange={set('practices')} /></Group>
                     <Field label="Languages" optional><input value={f.languages} onChange={set('languages')} placeholder="e.g. English, Español" /></Field>
                     <Field label="About you"><textarea rows={6} value={f.about} onChange={set('about')} placeholder="How you came to this work and what people can expect when they sit with you." /></Field>
-                    <Field label="Website or Instagram" optional><input value={f.links} onChange={set('links')} placeholder="So we can see your work" /></Field>
+                    <Field label="One-on-one sessions you’d offer" optional><textarea rows={3} value={f.offering} onChange={set('offering')} placeholder="e.g. Thai massage, 90 min, $80 · Breathwork coaching, 60 min, $60" /></Field>
+                    <Field label="Website" optional><input value={f.links} onChange={set('links')} placeholder="yourwebsite.com" inputMode="url" /></Field>
+                    <Field label="Instagram" optional><input value={f.instagram} onChange={set('instagram')} placeholder="@yourname" /></Field>
                   </>
                 )}
                 {role === 'facilitator' && step === 3 && (

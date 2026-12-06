@@ -20,7 +20,7 @@ export default function DeepPage({ eyebrow, title, lede, children, next }) {
         <footer className="deep-end">
           <Reveal as="p" className="display center">Come as you are.</Reveal>
           <Rise className="closing-actions" delay={0.15}>
-            <Button href={LINKS.join}>Join the waitlist</Button>
+            <Button href={LINKS.join}>Join free</Button>
             <Button href={LINKS.container} variant="ghost">Host a space</Button>
             <Button href={LINKS.facilitator} variant="ghost">Guide with us</Button>
           </Rise>

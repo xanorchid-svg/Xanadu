@@ -37,7 +37,7 @@ export default function Join() {
           <p className="eyebrow">Free to join</p>
           <Reveal className="display">Be first through <Shimmer>the door</Shimmer>.</Reveal>
           <Rise as="p" className="body">
-            Signing up is free. Create your account now with the stay you dream of, and as the doors open you'll read reviews, see who's going, chat with the community and find one-on-one sessions. We'll write to you when it's your turn.
+            Signing up is free. Create your account with the stay you dream of, then say you're going, see who else is, read reviews and meet the community. One-on-one sessions are coming soon.
           </Rise>
           <Rise as="p" className="join-hosts" delay={0.15}>
             Hold a space or guide others? Applying is free too: <a className="text-link" href={LINKS.container}>apply as a Container</a> or <a className="text-link" href={LINKS.facilitator}>a Facilitator</a>.
@@ -51,12 +51,12 @@ export default function Join() {
               {state === 'done' ? (
                 <>
                   <p className="display small">You have been <Shimmer>received</Shimmer>.</p>
-                  <p className="body">Your Xanadu account is ready, and your place is held. <a href={LINKS.signin}>Sign in</a> anytime to design your stay. We will be in touch when the doors open. Come as you are.</p>
+                  <p className="body">Your Xanadu account is ready. <a href={LINKS.signin}>Sign in</a> to find your gathering this week, see who's going and read reviews. Come as you are.</p>
                 </>
               ) : (
                 <>
                   <p className="display small">One last <Shimmer>step</Shimmer>.</p>
-                  <p className="body">We sent a link to {form.email.trim()}. Tap it to confirm your account, and your place on the waitlist is held.</p>
+                  <p className="body">We sent a link to {form.email.trim()}. Tap it to confirm your account, then sign in to find your gathering this week.</p>
                 </>
               )}
             </div>

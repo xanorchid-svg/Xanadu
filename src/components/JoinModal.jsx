@@ -142,7 +142,7 @@ export default function JoinModal({ auto = false }) {
         {step === 'seeker' && (
           <form className="jm-form" onSubmit={submit}>
             <h2 id="jm-title" className="jm-title">Be first <Shimmer>through the door</Shimmer></h2>
-            <p className="jm-sub">Create your free Xanadu account. Sign in anytime to design your stay and explore Gatherings. Reviews, who's going and the community open with the doors, and we'll write when they do.</p>
+            <p className="jm-sub">Create your free Xanadu account to say you're going, see who else is, read reviews and meet the community. One-on-one sessions are coming soon.</p>
             <input className="hp-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.trap} onChange={(e) => setForm({ ...form, trap: e.target.value })} />
             <GoogleJoin intention={intention} stay={stay} source="join-modal" onError={setError} />
             <label className="field">
@@ -171,7 +171,7 @@ export default function JoinModal({ auto = false }) {
         {step === 'check-email' && (
           <div className="jm-done" role="status">
             <h2 id="jm-title" className="jm-title">One last <Shimmer>step</Shimmer></h2>
-            <p className="jm-sub">We sent a link to {form.email.trim()}. Tap it to confirm your account, and your place on the waitlist is held.</p>
+            <p className="jm-sub">We sent a link to {form.email.trim()}. Tap it to confirm your account, then sign in to find your gathering this week.</p>
             <button className="btn btn-ghost" onClick={closeJoin}><span className="btn-label">Return to Xanadu</span></button>
           </div>
         )}
@@ -179,7 +179,7 @@ export default function JoinModal({ auto = false }) {
         {step === 'done' && (
           <div className="jm-done" role="status">
             <h2 id="jm-title" className="jm-title">You have been <Shimmer>received</Shimmer>.</h2>
-            <p className="jm-sub">Your Xanadu account is ready, and your place is held. Sign in anytime to design your stay. We will be in touch when the doors open. Come as you are.</p>
+            <p className="jm-sub">Your Xanadu account is ready. Sign in to find your gathering this week, see who's going and read reviews. Come as you are.</p>
             <a className="btn btn-pearl" href={LINKS.signin}><span className="btn-label">Sign in to Xanadu</span></a>
             <button className="btn btn-ghost" onClick={closeJoin}><span className="btn-label">Return to Xanadu</span></button>
           </div>
