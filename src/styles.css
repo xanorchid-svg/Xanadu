@@ -1934,8 +1934,18 @@ html.modal-open { overflow: hidden; }
 /* Looking for something else? — community recommendations from the Nosara WhatsApp groups */
 .lf { max-width: 1000px; margin: 0 auto; padding: clamp(70px, 11vh, 120px) var(--gutter) 0; scroll-margin-top: 90px; }
 .lf-h { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
-.lf-search { display: block; max-width: 520px; margin: 26px auto 12px; }
-.lf-search input { width: 100%; }
+.lf-search { position: relative; max-width: 620px; margin: 30px auto 14px; }
+.lf-search input {
+  width: 100%; font: 400 16.5px var(--sans); color: var(--ivory); background: rgba(246, 241, 232, .07);
+  border: 1px solid rgba(232, 191, 138, .35); border-radius: 999px; padding: 17px 52px 17px 54px; outline: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .25); transition: border-color .3s, background .3s;
+}
+.lf-search input::placeholder { color: var(--ivory-dim); }
+.lf-search input:focus { border-color: var(--iri-violet, #B58BE0); background: rgba(246, 241, 232, .1); }
+.lf-search input::-webkit-search-cancel-button { display: none; }
+.lf-search-i { position: absolute; left: 20px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); fill: none; stroke: var(--gold-soft); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.lf-search-x { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(246, 241, 232, .1); color: var(--ivory); font-size: 20px; line-height: 1; cursor: pointer; }
+.lf-found { text-align: center; font-size: 13.5px; color: var(--gold-pale); margin: -4px 0 14px; }
 .lf-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
 .lf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .lf-ask { border-radius: 18px; background: rgba(16, 27, 44, .55); overflow: hidden; }

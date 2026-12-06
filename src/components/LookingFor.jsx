@@ -84,9 +84,12 @@ export default function LookingFor() {
       <h2 className="display center lf-h">Looking for something else?</h2>
       <p className="body center narrow">When someone in town asks for an IV drip, a chiropractor or an honest mechanic, the community answers. Here’s who they keep recommending.</p>
 
-      <label className="cal-search lf-search">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: lymphatic, vet, mechanic…" aria-label="Search recommendations" />
-      </label>
+      <form className="lf-search" role="search" onSubmit={(e) => e.preventDefault()}>
+        <svg className="lf-search-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="What are you looking for? IV drip, chiropractor, vet…" aria-label="Search what the community recommends" enterKeyHint="search" />
+        {q && <button type="button" className="lf-search-x" onClick={() => setQ('')} aria-label="Clear search">×</button>}
+      </form>
+      {searching && <p className="lf-found">{asks.reduce((n, a) => n + a.recs.length, 0)} {asks.reduce((n, a) => n + a.recs.length, 0) === 1 ? 'recommendation' : 'recommendations'} for “{q.trim()}”</p>}
       <div className="lf-cats" role="group" aria-label="Kind">
         <button type="button" className={`cal-chip ${!cat ? 'is-on' : ''}`} onClick={() => setCat('')}>All</button>
         {cats.map((c) => <button key={c} type="button" className={`cal-chip ${cat === c ? 'is-on' : ''}`} onClick={() => setCat(cat === c ? '' : c)}>{c}</button>)}
