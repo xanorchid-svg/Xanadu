@@ -601,7 +601,7 @@ export default function CalendarPage() {
                   {me && <span className="rr-far">{fmtMiles(miles(me, pin.spot))}</span>}
                 </span>
                 <span className="rt-place-links">
-                  {pin.studios?.filter((x) => siteOf(x.link)).map((x) => { const w = siteOf(x.link); return <a key={x.name} href={w.href} target="_blank" rel="noopener" onClick={() => logClick(null, 'link', x.name)}>{pin.studios.length > 1 ? `${x.name} · ${w.label}` : w.label} ↗</a> })}
+                  {[...new Map((pin.studios ?? []).map((x) => [siteOf(x.link)?.href, { ...siteOf(x.link), name: x.name }])).values()].filter((w) => w.href).map((w) => <a key={w.href} href={w.href} target="_blank" rel="noopener" onClick={() => logClick(null, 'link', w.name)}>{w.label} ↗</a>)}
                   <a href={`https://www.google.com/maps/dir/?api=1&destination=${pin.spot.lat},${pin.spot.lng}`} target="_blank" rel="noopener" onClick={() => logClick(null, 'directions', pin.place)}>Directions ↗</a>
                   <button type="button" className="rt-place-see" onClick={() => document.querySelector('.rt-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See what’s on ↓</button>
                 </span>
