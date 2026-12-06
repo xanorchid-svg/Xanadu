@@ -142,7 +142,7 @@ export default function JoinModal({ auto = false }) {
         {step === 'seeker' && (
           <form className="jm-form" onSubmit={submit}>
             <h2 id="jm-title" className="jm-title">Be first <Shimmer>through the door</Shimmer></h2>
-            <p className="jm-sub">Create your free Xanadu account. Seekers enter when the founding circle is complete, and we'll write when the doors open.</p>
+            <p className="jm-sub">Create your free Xanadu account. Sign in anytime to design your stay and explore Gatherings. Reviews, who's going and the community open with the doors, and we'll write when they do.</p>
             <input className="hp-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.trap} onChange={(e) => setForm({ ...form, trap: e.target.value })} />
             <GoogleJoin intention={intention} stay={stay} source="join-modal" onError={setError} />
             <label className="field">
@@ -163,6 +163,7 @@ export default function JoinModal({ auto = false }) {
             </button>
             {error && <p className="join-error" role="alert">{error}</p>}
             <p className="join-fine">By joining you agree to the <a href={LINKS.terms}>Terms</a> and <a href={LINKS.privacy}>Privacy</a>.</p>
+            <p className="join-fine">Already have an account? <a href={LINKS.signin}>Sign in</a></p>
             <button type="button" className="jm-back" onClick={() => setStep('choose')}>← Back</button>
           </form>
         )}
@@ -178,7 +179,8 @@ export default function JoinModal({ auto = false }) {
         {step === 'done' && (
           <div className="jm-done" role="status">
             <h2 id="jm-title" className="jm-title">You have been <Shimmer>received</Shimmer>.</h2>
-            <p className="jm-sub">Your Xanadu account is ready, and you're on the waitlist. We will be in touch when the doors open. Come as you are.</p>
+            <p className="jm-sub">Your Xanadu account is ready, and your place is held. Sign in anytime to design your stay. We will be in touch when the doors open. Come as you are.</p>
+            <a className="btn btn-pearl" href={LINKS.signin}><span className="btn-label">Sign in to Xanadu</span></a>
             <button className="btn btn-ghost" onClick={closeJoin}><span className="btn-label">Return to Xanadu</span></button>
           </div>
         )}

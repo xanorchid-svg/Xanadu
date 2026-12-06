@@ -51,7 +51,7 @@ export default function Join() {
               {state === 'done' ? (
                 <>
                   <p className="display small">You have been <Shimmer>received</Shimmer>.</p>
-                  <p className="body">Your Xanadu account is ready, and you're on the waitlist. We will be in touch when the doors open. Come as you are.</p>
+                  <p className="body">Your Xanadu account is ready, and your place is held. <a href={LINKS.signin}>Sign in</a> anytime to design your stay. We will be in touch when the doors open. Come as you are.</p>
                 </>
               ) : (
                 <>

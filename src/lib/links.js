@@ -1,5 +1,6 @@
-// Nothing on the website links to the app until Xan opens it: everyone joins and applies here.
+// Members sign in to the Xanadu app (same account everywhere: website, phone, iPhone app). Dec 5, 2026.
 export const LINKS = {
+  signin: 'https://app.dreamxanadu.com/?mode=signin',
   join: '/#join',
   container: '/apply/container',
   facilitator: '/apply/facilitator',

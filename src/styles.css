@@ -1909,3 +1909,10 @@ html.modal-open { overflow: hidden; }
   .rt-fab { display: inline-flex; position: fixed; z-index: 55; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 12px 18px; border-radius: 999px; font: 700 14px var(--sans); color: var(--navy); background: var(--iri-pearl); box-shadow: 0 10px 28px rgba(0, 0, 0, .45); transition: transform .3s ease, opacity .3s ease; }
   .rt-fab.is-hidden { transform: translateY(90px); opacity: 0; pointer-events: none; }
 }
+
+/* Sign in (Dec 5, 2026): members sign in to the Xanadu app */
+.nav-signin { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ivory); white-space: nowrap; padding: 8px 4px; opacity: .85; }
+.nav-signin:hover { opacity: 1; }
+@media (max-width: 420px) { .nav-signin { font-size: 11px; letter-spacing: .08em; padding: 8px 0; } }
+@media (max-width: 359px) { .nav-signin { display: none; } }
+@media (max-width: 480px) { .nav-word { display: none; } }
