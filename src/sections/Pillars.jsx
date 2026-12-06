@@ -8,12 +8,12 @@ const PILLARS = [
   },
   {
     name: 'Intention',
-    text: 'We listen beneath the surface. Not just to what you are seeking, but to why. The match we make is not a recommendation. It is a recognition.',
+    text: 'We listen for what you are really looking for, and why. Then we introduce you to the places, guides and gatherings that fit you.',
     hue: ['#B58BE0', '#8F9BE6'],
   },
   {
     name: 'Alignment',
-    text: 'For the people. For the land. For the wisdom lineages that have carried this flame forward. What belongs together finds each other here.',
+    text: 'For the people. For the land. For the practices that have been carried this far. What belongs together finds each other here.',
     hue: ['#6FB7BF', '#9DBB7A'],
   },
 ]
