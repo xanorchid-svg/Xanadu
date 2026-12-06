@@ -51,8 +51,10 @@ export default function Nav({ home = true }) {
         ))}
       </nav>
       <a href="/gatherings" className={`nav-cal ${here('/gatherings') ? 'is-here' : ''}`} aria-current={here('/gatherings') ? 'page' : undefined} data-cursor="hover">Gatherings</a>
-      <a href={LINKS.signin} className="nav-signin" data-cursor="hover">Sign in</a>
-      <Button className="nav-cta" onClick={openJoin} aria-haspopup="dialog">Join free</Button>
+      <div className="nav-actions">
+        <a href={LINKS.signin} className="nav-signin" data-cursor="hover">Sign in</a>
+        <Button className="nav-cta" onClick={openJoin} aria-haspopup="dialog">Join free</Button>
+      </div>
       <div className="nav-progress"><div ref={barRef} className="nav-progress-bar" /></div>
     </header>
   )

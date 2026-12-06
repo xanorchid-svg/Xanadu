@@ -1926,3 +1926,7 @@ html.modal-open { overflow: hidden; }
 .rc-pic > i { position: absolute; inset: 0; display: grid; place-items: center; }
 .rc-pic { aspect-ratio: 1 / 1; }
 @media (min-width: 900px) { .rc-row { grid-auto-columns: minmax(260px, 300px); } }
+
+/* Sign in and Join free sit together */
+.nav-actions { display: flex; align-items: center; gap: 18px; flex: none; }
+@media (max-width: 860px) { .nav-actions { gap: 12px; } }
