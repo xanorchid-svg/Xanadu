@@ -1930,3 +1930,29 @@ html.modal-open { overflow: hidden; }
 /* Sign in and Join free sit together */
 .nav-actions { display: flex; align-items: center; gap: 18px; flex: none; }
 @media (max-width: 860px) { .nav-actions { gap: 12px; } }
+
+/* Looking for something else? — community recommendations from the Nosara WhatsApp groups */
+.lf { max-width: 1000px; margin: 0 auto; padding: clamp(70px, 11vh, 120px) var(--gutter) 0; scroll-margin-top: 90px; }
+.lf-h { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.lf-search { display: block; max-width: 520px; margin: 26px auto 12px; }
+.lf-search input { width: 100%; }
+.lf-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
+.lf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.lf-ask { border-radius: 18px; background: rgba(16, 27, 44, .55); overflow: hidden; }
+.lf-ask.is-open { box-shadow: inset 0 0 0 1px rgba(232, 191, 138, .28); }
+.lf-ask-h { width: 100%; text-align: left; padding: 16px 18px; border: 0; background: none; color: var(--ivory); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.lf-ask-h small { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-soft); }
+.lf-ask-h b { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.lf-ask-h span { font-size: 13.5px; color: var(--ivory-dim); }
+.lf-ask-h span::after { content: '  +'; color: #6FB7BF; }
+.lf-ask.is-open .lf-ask-h span::after { content: '  −'; }
+.lf-recs { list-style: none; margin: 0; padding: 0 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+.lf-rec { padding-top: 12px; border-top: 1px solid rgba(246, 241, 232, .08); display: flex; flex-direction: column; gap: 4px; }
+.lf-rec-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.lf-rec b { font-size: 15px; color: var(--ivory); }
+.lf-rec p { margin: 0; font-size: 14px; color: var(--ivory-dim); line-height: 1.5; }
+.lf-rec small { font-size: 12.5px; color: var(--ivory-dim); opacity: .8; }
+.lf-count { flex: none; font-size: 11.5px; color: var(--gold-pale); white-space: nowrap; }
+.lf-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px !important; }
+.lf-actions a { font-size: 13px; color: #6FB7BF; border-bottom: 1px solid rgba(111, 183, 191, .35); }
+@media (max-width: 760px) { .lf-grid { grid-template-columns: 1fr; } }

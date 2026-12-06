@@ -7,6 +7,7 @@ import Dropdown from '../components/Dropdown'
 import { FAMILIES, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
+import LookingFor from '../components/LookingFor'
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
 import { specialOn } from '../lib/specialDays'
@@ -658,6 +659,7 @@ export default function CalendarPage() {
         )}
 
         {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
+        <LookingFor />
         <CalendarJoin />
         <FlyerView />
         <ListFab />
