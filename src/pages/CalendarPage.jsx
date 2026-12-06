@@ -40,6 +40,8 @@ const CHIPS = [
 ]
 const shortName = (t = '') => t.replace(/\s*(Yoga Resort|Nosara|Studio|Centre|Center)\b/gi, '').replace(/\s+·.*$/, '').trim().slice(0, 22)
 const DAYS_AHEAD = 14
+/** A studio's website: its home page and the plain address (the schedule itself is shown here on Xanadu). */
+const siteOf = (url) => { try { const u = new URL(url); return { href: u.origin, label: u.hostname.replace(/^www\./, '') } } catch { return null } }
 /** A retreat or immersion: tagged as one, or several days you book as a whole. */
 const isRetreat = (e) => categoriesOf(e).has('Retreats') || (!!e.end_date && e.end_date !== e.start_date && !joinMidway(e))
 const nights = (e) => e.end_date && e.end_date !== e.start_date ? Math.round((at(e.end_date) - at(e.start_date)) / 864e5) : 0
@@ -599,7 +601,7 @@ export default function CalendarPage() {
                   {me && <span className="rr-far">{fmtMiles(miles(me, pin.spot))}</span>}
                 </span>
                 <span className="rt-place-links">
-                  {pin.studios?.filter((x) => x.link).map((x) => <a key={x.name} href={x.link} target="_blank" rel="noopener" onClick={() => logClick(null, 'schedule', x.name)}>{pin.studios.length > 1 ? `${x.name} schedule` : 'Their schedule'} ↗</a>)}
+                  {pin.studios?.filter((x) => siteOf(x.link)).map((x) => { const w = siteOf(x.link); return <a key={x.name} href={w.href} target="_blank" rel="noopener" onClick={() => logClick(null, 'link', x.name)}>{pin.studios.length > 1 ? `${x.name} · ${w.label}` : w.label} ↗</a> })}
                   <a href={`https://www.google.com/maps/dir/?api=1&destination=${pin.spot.lat},${pin.spot.lng}`} target="_blank" rel="noopener" onClick={() => logClick(null, 'directions', pin.place)}>Directions ↗</a>
                   <button type="button" className="rt-place-see" onClick={() => document.querySelector('.rt-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See what’s on ↓</button>
                 </span>
@@ -710,7 +712,7 @@ function ClassRow({ c }) {
           <p className="cls-actions">
             {contact && <a href={contact.href} target="_blank" rel="noopener" onClick={() => logClick(null, contact.href.startsWith('mailto:') ? 'email' : contact.href.includes('instagram') ? 'instagram' : 'whatsapp', c.studio)}>{contact.label.replace('the host', 'the studio')}</a>}
             {!contact && c.contact && <span>{c.contact}</span>}
-            {c.link && <a href={c.link} target="_blank" rel="noopener" onClick={() => logClick(null, 'schedule', c.studio)}>The studio’s schedule</a>}
+            {siteOf(c.link) && <a href={siteOf(c.link).href} target="_blank" rel="noopener" onClick={() => logClick(null, 'link', c.studio)}>{siteOf(c.link).label}</a>}
           </p>
           <p className="cls-src">From {c.studio}’s own schedule, checked {fmtDay(c.checked_on, { month: 'short', day: 'numeric' })}. Times can change: check with the studio.</p>
         </div>
