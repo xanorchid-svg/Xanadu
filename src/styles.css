@@ -1916,3 +1916,13 @@ html.modal-open { overflow: hidden; }
 @media (max-width: 420px) { .nav-signin { font-size: 11px; letter-spacing: .08em; padding: 8px 0; } }
 @media (max-width: 359px) { .nav-signin { display: none; } }
 @media (max-width: 480px) { .nav-word { display: none; } }
+
+/* Retreat cards (Dec 5, 2026): the flyer or photo always fills its frame, whole and centered, on phones, iPads and computers.
+   (In the grid the image could shrink to a small strip or spill past the bottom of the frame.) */
+.rc-pic { display: block; }
+.rc-pic.is-contain { padding: 0; }
+.rc-pic img:not(.pic-bg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rc-pic.is-contain img:not(.pic-bg) { inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: contain; object-position: 50% 50%; }
+.rc-pic > i { position: absolute; inset: 0; display: grid; place-items: center; }
+.rc-pic { aspect-ratio: 1 / 1; }
+@media (min-width: 900px) { .rc-row { grid-auto-columns: minmax(260px, 300px); } }
