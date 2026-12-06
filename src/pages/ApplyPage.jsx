@@ -15,6 +15,12 @@ const PRACTICES = ['Yoga', 'Breathwork', 'Meditation', 'Sound', 'Ecstatic dance'
 const STAYS = ['A class or session', 'Weekly or monthly sessions', 'A weekend', '1–3 weeks', 'A month or more', 'A season', 'Community living']
 const LANDSCAPES = ['Beach', 'Ocean', 'Jungle', 'Mountains', 'Desert', 'Forest', 'Countryside', 'Town', 'City']
 const HEARD = ['Friend or family', 'Instagram', 'Facebook', 'Google', 'TikTok', 'Other']
+// what a Facilitator holds (pick any), then what, for each (Xan, Dec 5, 2026)
+const HOLDS = [
+  { key: 'sessions', label: 'One-on-one sessions', field: 'hold_sessions', ask: 'What one-on-one sessions?', hint: 'e.g. Thai massage, 90 min, $80 · Breathwork coaching, 60 min, $60' },
+  { key: 'classes', label: 'Classes', field: 'hold_classes', ask: 'What classes?', hint: 'e.g. Vinyasa yoga, Tuesdays 7 am at Harmony · Sound bath, Sundays' },
+  { key: 'retreats', label: 'Retreats', field: 'hold_retreats', ask: 'What retreats?', hint: 'e.g. 5-day women’s breathwork retreat, twice a year' },
+]
 
 const COPY = {
   container: {
@@ -34,7 +40,7 @@ const COPY = {
 const EMPTY = {
   name: '', space_name: '', country: '', region: '', town: '', phone: '', heard: '', heard_other: '',
   space_about: '', about: '', practices: [], lifestyle: [], volunteer_exchange: false, volunteer_details: '',
-  sleeps: '', mats: '', rooms: '', kitchen: '', getting_here: '', links: '', instagram: '', offering: '', languages: '',
+  sleeps: '', mats: '', rooms: '', kitchen: '', getting_here: '', links: '', instagram: '', offering: '', holds: [], hold_sessions: '', hold_classes: '', hold_retreats: '', contact_email: '', languages: '',
   trainings: [{ title: '', school: '', year: '' }], references: [{ name: '', contact: '' }], insurance: '', proof: '', agreed: false,
   photos_found: [], photos: [],
 }
@@ -156,7 +162,11 @@ export default function ApplyPage({ role }) {
       if (n === 4 && !t(f.proof)) return 'Please share reviews or referrals so we can welcome you.'
     } else {
       if (n === 1 && (!t(f.name) || !t(f.town))) return 'Please add your name and where you’re based.'
+      if (n === 1 && !t(f.phone)) return 'Please add your phone or WhatsApp so we can reach you.'
+      if (n === 1 && !t(f.contact_email || who?.email || '')) return 'Please add your email.'
       if (n === 1 && !f.heard) return 'Please tell us where you heard about Xanadu.'
+      if (n === 2 && !f.holds.length) return 'Please choose what you hold: one-on-one sessions, classes or retreats.'
+      if (n === 2 && HOLDS.some((h) => f.holds.includes(h.key) && !t(f[h.field]))) return 'Please tell us what you offer for each one you chose.'
       if (n === 2 && (!f.practices.length || !t(f.about))) return 'Please choose your practices and write a few words about your work.'
       if (n === 4 && !f.references.some((r) => t(r.name) && t(r.contact))) return 'Please add at least one reference.'
     }
@@ -212,7 +222,13 @@ export default function ApplyPage({ role }) {
       : { ...base, about: f.about, languages: f.languages, insurance: f.insurance,
           // website, Instagram and the sessions they'd offer go to the team with the application (Dec 5, 2026)
           links: [f.links.trim() && `Website: ${f.links.trim()}`, f.instagram.trim() && `Instagram: ${f.instagram.trim()}`].filter(Boolean).join(' · '),
-          proof: [f.proof.trim(), f.offering.trim() && `Sessions they’d offer: ${f.offering.trim()}`].filter(Boolean).join('\n\n'),
+          phone: f.phone,
+          proof: [
+            `Holds: ${HOLDS.filter((h) => f.holds.includes(h.key)).map((h) => h.label).join(', ')}`,
+            ...HOLDS.filter((h) => f.holds.includes(h.key) && f[h.field].trim()).map((h) => `${h.label}: ${f[h.field].trim()}`),
+            (f.contact_email.trim() && f.contact_email.trim().toLowerCase() !== (who?.email || '').toLowerCase()) ? `Contact email: ${f.contact_email.trim()}` : '',
+            f.proof.trim(),
+          ].filter(Boolean).join('\n'),
           trainings: f.trainings.filter((t) => t.title.trim()), references: f.references.filter((r) => r.name.trim() && r.contact.trim()) }
   }
   const send = async () => {
@@ -368,16 +384,23 @@ export default function ApplyPage({ role }) {
                     {aiCard}
                     <Field label="Your name"><input value={f.name} onChange={set('name')} autoComplete="name" placeholder="Full name" /></Field>
                     <Field label="Where you’re based"><input value={f.town} onChange={set('town')} placeholder="e.g. Ubud, Bali" /></Field>
-                    <Field label="Phone" optional><input type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="Private to the Xanadu team" /></Field>
+                    <Field label="Phone / WhatsApp"><input type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="+506 8888 8888 · private to the Xanadu team" /></Field>
+                    <Field label="Email"><input type="email" value={f.contact_email || who?.email || ''} onChange={set('contact_email')} autoComplete="email" placeholder="you@example.com" /></Field>
                     <Heard f={f} set={set} />
                   </>
                 )}
                 {role === 'facilitator' && step === 2 && (
                   <>
-                    <Group label="What you offer"><Chips options={PRACTICES.filter((p) => p !== 'Residencies')} value={f.practices} onChange={set('practices')} /></Group>
+                    <Group label="I hold" sub="Choose all that fit.">
+                      <Chips options={HOLDS.map((h) => h.label)} value={HOLDS.filter((h) => f.holds.includes(h.key)).map((h) => h.label)}
+                        onChange={(labels) => set('holds')(HOLDS.filter((h) => labels.includes(h.label)).map((h) => h.key))} />
+                    </Group>
+                    {HOLDS.filter((h) => f.holds.includes(h.key)).map((h) => (
+                      <Field key={h.key} label={h.ask}><textarea rows={3} value={f[h.field]} onChange={set(h.field)} placeholder={h.hint} /></Field>
+                    ))}
+                    <Group label="Practices"><Chips options={PRACTICES.filter((p) => p !== 'Residencies')} value={f.practices} onChange={set('practices')} /></Group>
                     <Field label="Languages" optional><input value={f.languages} onChange={set('languages')} placeholder="e.g. English, Español" /></Field>
                     <Field label="About you"><textarea rows={6} value={f.about} onChange={set('about')} placeholder="How you came to this work and what people can expect when they sit with you." /></Field>
-                    <Field label="One-on-one sessions you’d offer" optional><textarea rows={3} value={f.offering} onChange={set('offering')} placeholder="e.g. Thai massage, 90 min, $80 · Breathwork coaching, 60 min, $60" /></Field>
                     <Field label="Website" optional><input value={f.links} onChange={set('links')} placeholder="yourwebsite.com" inputMode="url" /></Field>
                     <Field label="Instagram" optional><input value={f.instagram} onChange={set('instagram')} placeholder="@yourname" /></Field>
                   </>
