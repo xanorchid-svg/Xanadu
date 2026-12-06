@@ -80,6 +80,7 @@ export default function LookingFor() {
 
   return (
     <section className="lf" id="looking-for">
+      <div className="lf-threshold" aria-hidden="true"><i /><b>✦</b><i /></div>
       <p className="eyebrow center">Asked and answered by the Nosara community</p>
       <h2 className="display center lf-h">Looking for something else?</h2>
       <p className="body center narrow">When someone in town asks for an IV drip, a chiropractor or an honest mechanic, the community answers. Here’s who they keep recommending.</p>

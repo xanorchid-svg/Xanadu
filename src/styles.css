@@ -1888,7 +1888,7 @@ html.modal-open { overflow: hidden; }
 .rc-pic.is-contain img:not(.pic-bg) { border-radius: 8px; }
 
 /* ---------- Rituals: no big title; a slim label in the sticky bar ---------- */
-.cal > .rt-bar:first-child { margin-top: 76px; }
+.cal > .rt-stage:first-child { padding-top: 76px; }
 .rt-bar { top: 64px; }
 .rt-head { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .rt-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.1; white-space: nowrap; }
@@ -1900,7 +1900,7 @@ html.modal-open { overflow: hidden; }
 .rt-fab { display: none; }
 @media (max-width: 900px) { .rt-tagline { display: none; } }
 @media (max-width: 760px) {
-  .cal > .rt-bar:first-child { margin-top: 68px; }
+  .cal > .rt-stage:first-child { padding-top: 68px; }
   .rt-bar { top: 60px; }
   .rt-head { gap: 8px; }
   .rt-title { font-size: 1.35rem; }
@@ -1966,3 +1966,34 @@ html.modal-open { overflow: hidden; }
 .lf-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 4px !important; }
 .lf-actions a { font-size: 13px; color: #6FB7BF; border-bottom: 1px solid rgba(111, 183, 191, .35); }
 @media (max-width: 760px) { .lf-grid { grid-template-columns: 1fr; } }
+
+/* ---------- The filter bar's stage: it pins while you browse gatherings, then lets go ---------- */
+.rt-stage { position: relative; padding-bottom: clamp(40px, 7vh, 72px); }
+.rt-sentinel { height: 1px; margin-bottom: -1px; }
+.rt-bar { transition: background .5s ease, box-shadow .5s ease, border-color .5s ease; }
+.rt-bar.is-stuck {
+  background: rgba(10, 18, 30, .92);
+  border-bottom-color: transparent;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .85);
+}
+/* an iridescent hairline under the pinned bar, brightest in the middle */
+.rt-bar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+  background: linear-gradient(90deg, transparent, rgba(157, 187, 122, .5) 18%, rgba(111, 183, 191, .7) 35%, rgba(143, 155, 230, .8) 50%, rgba(224, 154, 196, .7) 65%, rgba(232, 191, 138, .5) 82%, transparent);
+}
+.rt-bar.is-stuck::after { opacity: 1; }
+
+/* ---------- From gatherings to the community's recommendations: a quiet threshold ---------- */
+.lf { position: relative; isolation: isolate; }
+.lf::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; top: 0; width: min(900px, 120%); height: 520px; transform: translateX(-50%);
+  background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(143, 155, 230, .13), rgba(181, 139, 224, .05) 55%, transparent 75%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 70%, transparent);
+  pointer-events: none;
+}
+.lf-threshold { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 0 auto clamp(34px, 6vh, 56px); max-width: 520px; }
+.lf-threshold i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(232, 191, 138, .45)); }
+.lf-threshold i:last-child { background: linear-gradient(90deg, rgba(232, 191, 138, .45), transparent); }
+.lf-threshold b { font-weight: 400; font-size: 15px; color: var(--gold-soft); text-shadow: 0 0 14px rgba(232, 191, 138, .6); }
+.lf { padding-top: clamp(20px, 4vh, 40px); }

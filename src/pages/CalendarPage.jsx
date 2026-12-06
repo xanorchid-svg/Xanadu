@@ -82,6 +82,19 @@ function ListFab() {
   return <a href="/share" className={`rt-fab ${hidden ? 'is-hidden' : ''}`} aria-label="List your gathering for free">+ List yours</a>
 }
 
+/** Marks the filter bar as stuck (soft shadow, firmer glass) once it's pinned under the menu. */
+function StuckSentinel() {
+  useEffect(() => {
+    const el = document.querySelector('.rt-sentinel')
+    const bar = document.querySelector('.rt-bar')
+    if (!el || !bar || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([e]) => bar.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-80px 0px 0px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return <div className="rt-sentinel" aria-hidden="true" />
+}
+
 /** The whole flyer, on top of the page. */
 function FlyerView() {
   const [f, setF] = useState(null)
@@ -427,6 +440,9 @@ export default function CalendarPage() {
   return (
     <Shell>
       <article className="cal">
+        {/* The stage holds the filters and what they filter: the bar stays with you while you browse, then lets go when the list ends. */}
+        <div className="rt-stage">
+        <StuckSentinel />
         <div className="rt-bar">
           <div className="rt-inner">
             <div className="rt-head">
@@ -657,6 +673,8 @@ export default function CalendarPage() {
             ))}
           </div>
         )}
+
+        </div>
 
         {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
         <LookingFor />
