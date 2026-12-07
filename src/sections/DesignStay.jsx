@@ -158,7 +158,7 @@ export default function DesignStay() {
       <div className={`stay-scenes ${shown || shownSeek || shownWork ? 'is-on' : ''}`} aria-hidden="true">
         {near && WORK.map((w) => (
           <div key={w.label} className={`scene ${shownWork === w ? 'is-on' : ''}`} style={{ '--c': w.c }}>
-            <img src={w.photo} srcSet={`${w.photo.replace('.jpg', '-1200.jpg')} 1200w, ${w.photo} 2400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
+            <img src={w.photo} srcSet={`${w.photo.replace('.jpg', '-1200.webp')} 1200w, ${w.photo.replace('.jpg', '.webp')} 2400w`} sizes="100vw" alt="" loading="lazy" decoding="async" />
           </div>
         ))}
         {near && SEEKING.filter((x) => x.family === openFam || seeking.includes(x.label)).map((x) => (
@@ -166,7 +166,7 @@ export default function DesignStay() {
             {x.photo.startsWith('/') ? (
               <img
                 src={x.photo}
-                srcSet={`${x.photo.replace('.jpg', '-1200.jpg')} 1200w, ${x.photo} 2400w`}
+                srcSet={`${x.photo.replace('.jpg', '-1200.webp')} 1200w, ${x.photo.replace('.jpg', '.webp')} 2400w`}
                 sizes="100vw" alt="" loading="lazy" decoding="async"
               />
             ) : (

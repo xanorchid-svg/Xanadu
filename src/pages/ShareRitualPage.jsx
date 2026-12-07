@@ -3,7 +3,7 @@ import Shell from '../components/Shell'
 import Button from '../components/Button'
 import Emblem from '../components/Emblem'
 import { Shimmer } from '../components/Reveal'
-import { supabase } from '../lib/account'
+import { rpc } from '../lib/db'
 import { CATEGORIES, iso } from '../lib/events'
 import { LINKS } from '../lib/links'
 
@@ -33,7 +33,7 @@ export default function ShareRitualPage() {
     if (!f.role) { setError('Tell us how you’re connected to it.'); return }
     setState('sending'); setError('')
     const tags = f.types.map((t) => CATEGORIES.find((c) => c.label === t)?.tags?.[0]).filter(Boolean)
-    const { error: err } = await supabase.rpc('submit_public_event', {
+    const { error: err } = await rpc('submit_public_event', {
       p: {
         name: f.name, email: f.email, phone: f.phone, role: f.role, title: f.title,
         start_date: f.start_date, end_date: f.end_date, start_time: f.start_time, end_time: f.end_time,

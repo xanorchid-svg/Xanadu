@@ -1,7 +1,7 @@
 // The community calendar on dreamxanadu.com: the same live events members see in the app, open to everyone.
 // Reads only what's public (RLS "community events: guests read live"); who's going and chat stay in the app.
 import { useEffect, useState } from 'react'
-import { supabase } from './account'
+import { select, rpc } from './db'
 
 /* ---------- Types: the same lists as the app (src/events.ts in xanadu-app), so filters speak one language ---------- */
 export const CATEGORIES = [
@@ -67,7 +67,7 @@ const KEYWORDS = {
   'Pilates & mobility': /\b(pilates|mobility|stretch\w*|barre|reformer|functional (training|movement)|fitness)\b/,
   'Acro & aerial': /\b(acro|acroyoga|acro ?yoga|partner yoga|acrobatic\w*|aerial\w*|silks|trapeze|circus|handstands?|hoop)\b/,
   'Ecstatic dance': /\b(ecstatic)\b/,
-  'Dance & movement': /\b(danc\w*|ecstatic|5 ?rhythms|qi ?gong|tai chi|salsa|bachata|tango|(conscious|free|authentic) movement|movement (practice|medicine))\b/,
+  'Dance & movement': /\b(danc\w*|twerk\w*|ecstatic|5 ?rhythms|qi ?gong|tai chi|salsa|bachata|tango|(conscious|free|authentic) movement|movement (practice|medicine))\b/,
   'Contact improv': /\b(contact improv\w*|contact dance)\b/,
   'Martial arts': /\b(martial arts?|capoeira|jiu[- ]?jitsu|bjj|boxing|muay thai|kung fu|karate|aikido|self[- ]defen[cs]e)\b/,
   'Surf & ocean': /\b(surf\w*|ocean|paddle ?board\w*|snorkel\w*|free ?div\w*|swim\w*|kayak\w*|sea)\b/,
@@ -77,12 +77,12 @@ const KEYWORDS = {
   'Healing & bodywork': /\b(heal\w*|bodywork|massage|reiki|acupuncture|craniosacral|chiropract\w*|osteopath\w*|myofascial|lymphatic|cupping|therap\w*|detox|cleanse|water ?fast\w*|fasting|recovery)\b/,
   'Ice bath & sauna': /\b(ice ?baths?|cold (plunge\w*|water|exposure)|sauna\w*|temazcal|sweat lodge|wim hof|contrast therapy)\b/,
   'Shadow & inner child': /\b(inner work|shadow ?work|shadow|inner child|archetypes?|rage|grief|self-?love|internal family systems|ifs|parts work|drama therapy|psychodrama|enneagram|death|die|dying|release|integration)\b/,
-  'Family constellations': /\b(constellations?|systemic)\b/,
+  'Family constellations': /\b(constellations?|systemic|shamanic constellations?)\b/,
   'Somatic & embodied': /\b(somatic\w*|embodi\w*|trauma\w*|nervous system|polyvagal|body awareness|trust the body)\b/,
-  'Tantra & relating': /\b(tantra\w*|circling|authentic relating|relational|connection practices?|intimacy|couples?)\b/,
+  'Tantra & relating': /\b(tantra\w*|open to love|circling|authentic relating|relational|connection practices?|intimacy|couples?)\b/,
   "Women's": /\b(women'?s|womens|woman|sisterhood|sisters|goddess\w*|feminine|womb|red tent|red temple|moon ?time|menstrua\w*)\b/,
   "Men's": /\b(men'?s|mens|brotherhood|brothers|masculine)\b/,
-  'Cacao & ceremony': /\b(cacao|ceremon\w*|rituals?|temazcal|plant medicine)\b/,
+  'Cacao & ceremony': /\b(cacao|shaman\w*|ceremon\w*|rituals?|temazcal|plant medicine)\b/,
   'Moon gatherings': /\b(full moon|new moon|moon (circle|gathering|ceremony|ritual)|equinox|solstice|eclipse)\b/,
   'Music & jams': /\b(music|musical|musicians?|drums?|drumming|drum circles?|music jams?|jam sessions?|jammings?|concerts?|live (band|set|music)|dj|djs|kirtan|songs?|singing|sing-?along|guitar|bands?|open mic)\b/,
   'Community gatherings': /\b(potlucks?|dinners?|suppers?|brunch|feasts?|community (gathering|meal|night|celebration)|(community|social) gatherings?|socials?|meet-?ups?|mixers?|bonfires?|fire circles?|drum circles?|open mic)\b/,
@@ -172,6 +172,7 @@ export function safeLink(raw = '') {
 }
 
 /* ---------- Loading ---------- */
+// keep in step with the early request in index.html
 const COLS = 'id,title,description,start_date,end_date,start_time,end_time,venue,town,price_note,contact,link,tags,photo_url,space_id,facilitator_id'
 const sortEvents = (a, b) => (a.start_date ?? '9999').localeCompare(b.start_date ?? '9999') || minutes(a.start_time) - minutes(b.start_time)
 
@@ -205,31 +206,69 @@ export const SCHOOLS = [
 ]
 export const kidsOnly = (e) => (e.tags ?? []).includes(KIDS_TAG)
 
+/* Live events are kept for a few minutes on this device, so the page paints instantly on a repeat visit while fresh
+   ones load. Open pages also re-check when someone comes back to the tab and every few minutes, so an event the team
+   approves in the console (or the WhatsApp check adds) shows up without anyone reloading. */
+const EVENTS_KEY = 'xanadu-events-v1'
+const readCache = () => {
+  try { const c = JSON.parse(sessionStorage.getItem(EVENTS_KEY) || 'null'); return Array.isArray(c?.rows) ? c : null } catch { return null }
+}
+const writeCache = (rows) => { try { sessionStorage.setItem(EVENTS_KEY, JSON.stringify({ at: Date.now(), rows })) } catch { /* full or private */ } }
+// the first load on the Gatherings page reuses the request index.html already started
+const loadLive = () => {
+  const early = window.__xanaduEvents
+  if (early) {
+    window.__xanaduEvents = null
+    return early.then((data) => (data ? { data, error: null } : loadLive()))
+  }
+  return select('community_events', { select: COLS, status: 'eq.live', order: 'start_date.asc.nullslast', limit: 400 })
+}
+
 /** Approved events that haven't ended, soonest first. Pass { kids: true } to include the kids-only ones. */
 export function useEvents({ kids = false } = {}) {
-  const [state, setState] = useState({ events: [], loading: true, failed: false })
+  const shape = (rows) => {
+    const today = iso(new Date())
+    return (rows ?? []).filter((e) => (!e.start_date || (e.end_date || e.start_date) >= today) && (kids || !kidsOnly(e))).sort(sortEvents)
+  }
+  const [state, setState] = useState(() => {
+    const c = readCache()
+    return c ? { events: shape(c.rows), loading: false, failed: false } : { events: [], loading: true, failed: false }
+  })
   useEffect(() => {
     let live = true
-    const today = iso(new Date())
-    supabase.from('community_events').select(COLS).eq('status', 'live')
-      .order('start_date', { ascending: true, nullsFirst: false }).limit(400)
-      .then(({ data, error }) => {
+    let last = readCache()?.at ?? 0
+    const refresh = (force) => {
+      if (!force && Date.now() - last < 60 * 1000) return
+      last = Date.now()
+      loadLive().then(({ data, error }) => {
         if (!live) return
-        const events = (data ?? []).filter((e) => (!e.start_date || (e.end_date || e.start_date) >= today) && (kids || !kidsOnly(e))).sort(sortEvents)
-        setState({ events, loading: false, failed: !!error })
+        if (data) writeCache(data)
+        setState((s) => (error && s.events.length ? s : { events: shape(data), loading: false, failed: !!error }))
       })
-    return () => { live = false }
+    }
+    const c = readCache()
+    if (c) setState({ events: shape(c.rows), loading: false, failed: false })
+    refresh(true) // always check on open; the cache only paints the first frame
+    const onShow = () => { if (document.visibilityState === 'visible') refresh(false) }
+    document.addEventListener('visibilitychange', onShow)
+    window.addEventListener('focus', onShow)
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(true) }, 5 * 60 * 1000)
+    return () => { live = false; document.removeEventListener('visibilitychange', onShow); window.removeEventListener('focus', onShow); clearInterval(timer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kids])
   return state
 }
 
-/** One event, live only. */
+/** One event, live only. Shown straight away from the list cache when we have it. */
 export function useEvent(id) {
-  const [state, setState] = useState({ event: null, loading: true })
+  const [state, setState] = useState(() => {
+    const hit = readCache()?.rows.find((e) => e.id === id)
+    return hit ? { event: hit, loading: false } : { event: null, loading: true }
+  })
   useEffect(() => {
     let live = true
-    supabase.from('community_events').select(COLS).eq('status', 'live').eq('id', id).maybeSingle()
-      .then(({ data }) => { if (live) setState({ event: data ?? null, loading: false }) })
+    select('community_events', { select: COLS, status: 'eq.live', id: `eq.${id}`, limit: 1 })
+      .then(({ data }) => { if (live) setState({ event: data?.[0] ?? null, loading: false }) })
     return () => { live = false }
   }, [id])
   return state
@@ -243,7 +282,7 @@ export function useStudioClasses() {
   const [classes, setClasses] = useState([])
   useEffect(() => {
     let live = true
-    supabase.from('studio_classes').select(CLASS_COLS).eq('active', true).limit(1000)
+    select('studio_classes', { select: CLASS_COLS, active: 'eq.true', limit: 1000 })
       .then(({ data }) => { if (live) setClasses(data ?? []) })
     return () => { live = false }
   }, [])
@@ -276,7 +315,7 @@ export const showsAfterStart = (e) => !e.end_date || e.end_date === e.start_date
 
 /* ---------- Counting what Xanadu sends each host (WhatsApp taps, directions, add to calendar...) ---------- */
 export function logClick(eventId, kind, studio = '') {
-  try { supabase.rpc('log_event_click', { p_event: eventId || null, p_kind: kind, p_studio: studio }).then(() => {}, () => {}) } catch { /* never block the tap */ }
+  try { rpc('log_event_click', { p_event: eventId || null, p_kind: kind, p_studio: studio }) } catch { /* never block the tap */ }
 }
 
 /* ---------- Smaller pictures: flyers stored in Supabase come back resized, so lists load fast on phone data ---------- */

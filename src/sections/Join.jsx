@@ -3,7 +3,7 @@ import Emblem from '../components/Emblem'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { LINKS } from '../lib/links'
 import { useStay, describeStay } from '../lib/stay'
-import { createSeeker } from '../lib/account'
+import { auth } from '../lib/db'
 import GoogleJoin from '../components/GoogleJoin'
 import { scrollToTarget } from '../lib/scroll'
 
@@ -23,7 +23,7 @@ export default function Join() {
     if (form.trap) { setState('done'); return } // quietly drop bots
     setState('sending'); setError('')
     try {
-      const r = await createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-section' })
+      const r = await (await auth()).createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-section' })
       setState(r)
     } catch (err) {
       setError(err.message); setState('idle')

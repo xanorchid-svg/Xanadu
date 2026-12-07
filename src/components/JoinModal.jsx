@@ -5,7 +5,7 @@ import { Shimmer } from './Reveal'
 import { LINKS } from '../lib/links'
 import { useJoinOpen, openJoin, closeJoin } from '../lib/joinModal'
 import { useStay, describeStay } from '../lib/stay'
-import { createSeeker, finishJoin } from '../lib/account'
+import { auth } from '../lib/db'
 import GoogleJoin from './GoogleJoin'
 import { getLenis } from '../lib/scroll'
 
@@ -33,7 +33,10 @@ export default function JoinModal({ auto = false }) {
 
   // back from Google, or from the confirmation email: open with a welcome
   useEffect(() => {
-    finishJoin()
+    // only load the sign-in code when someone is actually landing back from Google or a confirmation email
+    const q = new URLSearchParams(window.location.search)
+    if (!q.get('joined') && !window.location.hash.includes('error_description')) return
+    auth().then((a) => a.finishJoin())
       .then((r) => { if (r) { setStep('done'); openJoin() } })
       .catch((e) => { setError(e.message); setStep('seeker'); openJoin() })
   }, [])
@@ -99,7 +102,7 @@ export default function JoinModal({ auto = false }) {
     if (form.trap) { setStep('done'); return } // quietly drop bots
     setState('sending'); setError('')
     try {
-      const r = await createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-modal' })
+      const r = await (await auth()).createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-modal' })
       setStep(r); setState('idle')
     } catch (err) {
       setError(err.message); setState('idle')

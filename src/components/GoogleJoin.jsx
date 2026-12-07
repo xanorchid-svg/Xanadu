@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { googleSeeker } from '../lib/account'
+import { auth } from '../lib/db'
 
 /** "Continue with Google" for Seekers, above the email form, with an "or" line under it. */
 export default function GoogleJoin({ intention, stay, source, onError }) {
@@ -7,7 +7,7 @@ export default function GoogleJoin({ intention, stay, source, onError }) {
   const go = async () => {
     if (busy) return
     setBusy(true); onError?.('')
-    try { await googleSeeker({ intention: intention?.(), stay, source }) } // the page leaves for Google here
+    try { await (await auth()).googleSeeker({ intention: intention?.(), stay, source }) } // the page leaves for Google here
     catch (e) { onError?.(e.message); setBusy(false) }
   }
   return (

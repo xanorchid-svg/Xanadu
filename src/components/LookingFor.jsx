@@ -1,7 +1,7 @@
 // "Looking for something else?" — what the Nosara community recommends when someone asks in the WhatsApp groups.
 // Reads public.community_recommendations (status 'live' only; the team reviews the rest first).
 import { useEffect, useMemo, useState } from 'react'
-import { supabase } from '../lib/account'
+import { select } from '../lib/db'
 import { logClick } from '../lib/events'
 
 const ORDER = ['Health & healing', 'Bodywork & beauty', 'Movement & practice', 'Kids & family', 'Pets', 'Home & repairs', 'Cars & getting around', 'Food & shops', 'Stays & spaces']
@@ -47,9 +47,7 @@ export default function LookingFor() {
 
   useEffect(() => {
     let live = true
-    supabase.from('community_recommendations')
-      .select('id, ask, category, name, about, area, phone, website, instagram, email, google_place_id, mentions, asked_on')
-      .eq('status', 'live')
+    select('community_recommendations', { select: 'id,ask,category,name,about,area,phone,website,instagram,email,google_place_id,mentions,asked_on', status: 'eq.live' })
       .then(({ data }) => { if (live && data) setRows(data) }, () => {})
     return () => { live = false }
   }, [])

@@ -125,7 +125,7 @@ function Growth() {
           <div key={id} className={`gp ${n === i ? 'is-on' : ''}`}>
             {(load || n === 0) && (
               id.startsWith('/') ? (
-                <img src={id} srcSet={`${id.replace('.jpg', '-1200.jpg')} 1200w, ${id} 2400w`} sizes="100vw" alt="" decoding="async" />
+                <img src={id} srcSet={`${id.replace('.jpg', '-1200.webp')} 1200w, ${id.replace('.jpg', '.webp')} 2400w`} sizes="100vw" alt="" decoding="async" />
               ) : (
                 <img src={photoUrl(id, 1800)}
                   srcSet={`${photoUrl(id, 900)} 900w, ${photoUrl(id, 1800)} 1800w, ${photoUrl(id, 2600)} 2600w`}
