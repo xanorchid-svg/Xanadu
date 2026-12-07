@@ -41,7 +41,7 @@ export const CATEGORIES = [
   { label: 'Retreats', tags: ['Retreat'], formats: ['Retreat'] },
   { label: 'Spanish & languages', tags: ['Language'] },
   // Family & nature
-  { label: 'Kids & family', tags: ['Kids & family'] },
+  { label: 'Kids & family', tags: ['Kids & family', 'For kids'] },
   { label: 'Nature & adventure', tags: ['Nature & adventure'] },
   { label: 'Permaculture & garden', tags: ['Permaculture'] },
   { label: 'Volunteering', tags: ['Volunteering'] },
@@ -175,8 +175,38 @@ export function safeLink(raw = '') {
 const COLS = 'id,title,description,start_date,end_date,start_time,end_time,venue,town,price_note,contact,link,tags,photo_url,space_id,facilitator_id'
 const sortEvents = (a, b) => (a.start_date ?? '9999').localeCompare(b.start_date ?? '9999') || minutes(a.start_time) - minutes(b.start_time)
 
-/** Approved events that haven't ended, soonest first. */
-export function useEvents() {
+/**
+ * Kids' programs (playgroups, kids' classes, camps; many come from the Kids of Nosara group) carry the tag
+ * "For kids". They stay out of the everyday feed and show only once someone picks Kids & family.
+ */
+export const KIDS_TAG = 'For kids'
+export const KIDS_TYPE = 'Kids & family'
+
+/** Schools for families staying a season, shown with the kids' gatherings (Xan, Dec 7, 2026). */
+export const SCHOOLS = [
+  {
+    name: 'Wild Child Playgarden & Wildschooling',
+    short: 'Wild Child Nosara',
+    kind: 'Wildschooling · bilingual',
+    about: 'Nature-based learning inspired by Waldorf, forest school and Reggio Emilia. Join for a week, a month or the season.',
+    ages: 'Ages 1–13',
+    where: 'Nosara · Saturdays at Harmony Co-Op, Guiones',
+    url: 'https://wildchildnosara.com',
+  },
+  {
+    name: 'Casa de las Estrellas',
+    short: 'Casa Estrellas',
+    kind: 'Waldorf-inspired · bilingual',
+    about: 'A non-profit, teacher-run school in the forest by the sea, with mixed-age classrooms, gardening and handwork.',
+    ages: 'Preschool and elementary',
+    where: 'Playa Garza',
+    url: 'https://www.casadelasestrellas.org',
+  },
+]
+export const kidsOnly = (e) => (e.tags ?? []).includes(KIDS_TAG)
+
+/** Approved events that haven't ended, soonest first. Pass { kids: true } to include the kids-only ones. */
+export function useEvents({ kids = false } = {}) {
   const [state, setState] = useState({ events: [], loading: true, failed: false })
   useEffect(() => {
     let live = true
@@ -185,11 +215,11 @@ export function useEvents() {
       .order('start_date', { ascending: true, nullsFirst: false }).limit(400)
       .then(({ data, error }) => {
         if (!live) return
-        const events = (data ?? []).filter((e) => !e.start_date || (e.end_date || e.start_date) >= today).sort(sortEvents)
+        const events = (data ?? []).filter((e) => (!e.start_date || (e.end_date || e.start_date) >= today) && (kids || !kidsOnly(e))).sort(sortEvents)
         setState({ events, loading: false, failed: !!error })
       })
     return () => { live = false }
-  }, [])
+  }, [kids])
   return state
 }
 

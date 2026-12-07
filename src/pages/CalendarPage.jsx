@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, KIDS_TYPE, SCHOOLS, kidsOnly, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 import LookingFor from '../components/LookingFor'
@@ -114,6 +114,29 @@ function FlyerView() {
         <button type="button" className="cal-chip" onClick={() => setF(null)}>Close</button>
       </div>
     </div>
+  )
+}
+
+/** Schools for families here for a season: shown on top whenever Kids & family is picked. */
+function Schooling() {
+  return (
+    <section className="rt-shelf sc-shelf" aria-labelledby="sc-h">
+      <div className="rt-shelf-top">
+        <h2 className="rt-shelf-h" id="sc-h">Schooling</h2>
+        <span className="sc-note">For families here for a season</span>
+      </div>
+      <div className="rt-shelf-row sc-row">
+        {SCHOOLS.map((s) => (
+          <a key={s.name} href={s.url} target="_blank" rel="noopener" className="sc iri-border" data-cursor="hover" onClick={() => logClick(null, 'link', s.short)}>
+            <small className="sc-kind">{s.kind}</small>
+            <b className="sc-name">{s.name}</b>
+            <span className="sc-about">{s.about}</span>
+            <span className="sc-meta">{s.ages} · {s.where}</span>
+            <em className="sc-go">Visit their website ↗</em>
+          </a>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -247,7 +270,7 @@ function DayBlock({ day, list, classes, title, series, timed, openClasses, me })
 
 export default function CalendarPage() {
   const today = useMemo(() => iso(new Date()), [])
-  const { events, loading, failed } = useEvents()
+  const { events, loading, failed } = useEvents({ kids: true })
   const studioClasses = useStudioClasses()
   // the page's choices live in the address, so a view can be shared ("this weekend · Move")
   const init = useMemo(() => readParams(today), [today])
@@ -326,6 +349,8 @@ export default function CalendarPage() {
       if (times.length && !times.includes(partOf(e))) return false
       if (far && me) { const s = spotOf(e); if (!s || miles(me, s) > far) return false }
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
+      // kids' programs stay out of the everyday feed: they show once Kids & family is picked
+      if (kidsOnly(e) && !types.includes(KIDS_TYPE)) return false
       if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
       return true
     })
@@ -637,6 +662,8 @@ export default function CalendarPage() {
                 <button type="button" className="cal-chip" onClick={reset}>Show everything</button>
               </div>
             )}
+
+            {types.includes(KIDS_TYPE) && !retreats && !pin && <Schooling />}
 
             {retreats && (
               <RetreatList list={shown.filter((e) => e.start_date >= today)} />

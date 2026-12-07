@@ -1997,3 +1997,15 @@ html.modal-open { overflow: hidden; }
 .lf-threshold i:last-child { background: linear-gradient(90deg, rgba(232, 191, 138, .45), transparent); }
 .lf-threshold b { font-weight: 400; font-size: 15px; color: var(--gold-soft); text-shadow: 0 0 14px rgba(232, 191, 138, .6); }
 .lf { padding-top: clamp(20px, 4vh, 40px); }
+
+/* Schooling (Kids & family on Gatherings) */
+.sc-note { font-size: 12.5px; color: var(--ivory-dim); }
+.sc-row { grid-auto-columns: minmax(250px, 320px); }
+.sc { display: flex; flex-direction: column; gap: 5px; padding: 16px; border-radius: 18px; background: rgba(16, 27, 44, .6); transition: transform .3s; min-width: 0; }
+.sc:hover { transform: translateY(-2px); }
+.sc-kind { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--gold-soft); }
+.sc-name { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
+.sc-about { font-size: 13.5px; line-height: 1.45; color: var(--ivory-dim); }
+.sc-meta { font-size: 12.5px; color: var(--ivory-dim); opacity: .85; }
+.sc-go { font-style: normal; font-size: 13px; font-weight: 600; color: #6FB7BF; margin-top: auto; padding-top: 6px; }
+@media (min-width: 900px) { .sc-row { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
