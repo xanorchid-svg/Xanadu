@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import Button from '../components/Button'
+import { onScrollFrame } from '../lib/scroll'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import { LINKS } from '../lib/links'
@@ -10,7 +12,6 @@ const OPEN = [
   { t: 'The Gatherings calendar', d: 'Classes, circles, ceremonies, dance, breathwork and retreats around Nosara, with a map and filters for every kind of practice.' },
   { t: 'Every detail', d: 'When and where, the price, and how to reach the host directly.' },
   { t: 'Studio classes', d: 'Daily yoga, Pilates and movement schedules from the studios themselves.' },
-  { t: 'Design your stay', d: 'How long, how you’d spend your days, and where you feel most alive.' },
 ]
 
 /** What a free account opens. */
@@ -77,13 +78,31 @@ export function OpenToAll() {
   )
 }
 
-/** With a free account: everything beyond browsing. */
+/** With a free account: everything beyond browsing. Follows "No account needed." with a "…but": a thread of light
+ *  draws down from the section above and "Come closer" gathers itself letter by letter as it scrolls into view. */
 export function Members() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    return onScrollFrame(
+      () => { const r = el.getBoundingClientRect(); return { top: r.top, vh: window.innerHeight } },
+      ({ top, vh }) => {
+        // 0 while the section is still below the screen, 1 once its top reaches about a third of the way down
+        const p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.68)))
+        el.style.setProperty('--closer', p.toFixed(3))
+      },
+    )
+  }, [])
   return (
-    <section id="members" className="offer offer-members">
+    <section id="members" ref={ref} className="offer offer-members">
       <div className="wrap">
-        <p className="eyebrow center">With a free account</p>
-        <Reveal className="display center">Come <Shimmer>closer</Shimmer>.</Reveal>
+        <div className="closer-bridge" aria-hidden="true">
+          <span className="closer-thread" />
+          <span className="closer-but">…but</span>
+        </div>
+        <h2 className="display center closer-title">Come <Shimmer>closer</Shimmer>.</h2>
+        <p className="eyebrow center closer-eyebrow">With a free account</p>
         <Rise as="p" className="body center narrow">
           Signing up is free. Join Xanadu to read reviews, say you’re going, see who else is, message the community and find sessions like bodywork and guidance.
         </Rise>

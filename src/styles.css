@@ -1535,7 +1535,26 @@ html.modal-open { overflow: hidden; }
 .living-links { margin-top: 8px; display: flex; justify-content: center; }
 .offer { padding: clamp(80px, 12vh, 140px) 0; position: relative; }
 .offer .narrow { margin-bottom: 0; }
-.offer-members { padding-top: clamp(40px, 6vh, 80px); }
+.offer-members { padding-top: 0; --closer: 1; }
+#open { padding-bottom: clamp(30px, 5vh, 60px); }
+/* "…but" → "Come closer": a thread of light draws down, then the letters gather in as the section arrives */
+.closer-bridge { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: clamp(18px, 3vh, 30px); }
+.closer-thread {
+  width: 1px; height: clamp(70px, 14vh, 150px); transform-origin: top; transform: scaleY(var(--closer));
+  background: linear-gradient(to bottom, transparent, #B58BE0 40%, #E09AC4 75%, #E8BF8A);
+  box-shadow: 0 0 14px 1px rgba(181, 139, 224, .45);
+}
+.closer-but {
+  font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3.4vw, 38px); color: var(--gold-pale, #E8BF8A);
+  opacity: clamp(0, calc(var(--closer) * 2.2 - .6), 1); transform: translateY(calc((1 - var(--closer)) * 18px));
+}
+.closer-title {
+  letter-spacing: calc((1 - var(--closer)) * .55em); opacity: clamp(.15, calc(var(--closer) * 1.5 - .3), 1);
+  filter: blur(calc((1 - var(--closer)) * 8px)); transform: scale(calc(.94 + var(--closer) * .06));
+  will-change: letter-spacing, filter;
+}
+.closer-eyebrow { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .offer-members { --closer: 1 !important; } }
 .offer-k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft, #D2B488); margin-bottom: 18px; }
 .offer-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); margin-top: clamp(40px, 7vh, 72px); align-items: start; }
 .offer-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
