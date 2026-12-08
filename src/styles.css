@@ -2031,3 +2031,10 @@ html.modal-open { overflow: hidden; }
 .ff-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
 .ff .dd-near { max-width: none; }
 .ff .dd-types { grid-template-columns: 1fr; }
+
+/* ---------- Phones: the page stays centered and never zooms on its own ---------- */
+/* iPhones zoom in when you tap a box with text under 16px, and stay zoomed; so every box is 16px on touch screens. */
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (hover: none), (max-width: 760px) {
+  input, textarea, select, .cal-search input, .share-select { font-size: 16px !important; }
+}
