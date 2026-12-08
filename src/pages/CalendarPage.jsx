@@ -7,7 +7,7 @@ import Dropdown from '../components/Dropdown'
 import { FAMILIES, KIDS_TYPE, SCHOOLS, kidsOnly, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
-import LookingFor from '../components/LookingFor'
+// import LookingFor from '../components/LookingFor' // paused, see below
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
 import { specialOn } from '../lib/specialDays'
@@ -711,7 +711,7 @@ export default function CalendarPage() {
         </div>
 
         {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
-        <LookingFor />
+        {/* "Looking for something else?" (local services) paused by Xan (Dec 8, 2026) for a deeper review; bring back with <LookingFor /> */}
         <p className="rt-sess-host">Gatherings are run by independent organizers, not by Xanadu. Details can change, so check with the organizer before you go. <a href="/terms">Terms</a></p>
         <CalendarJoin />
         <FlyerView />
