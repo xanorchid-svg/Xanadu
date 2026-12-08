@@ -40,6 +40,11 @@ const CHIPS = [
   { label: 'Create', family: 'Create & learn' },
   { label: 'Kids & nature', family: 'Family & nature' },
 ]
+/** Single types up front: one tap shows those gatherings plus every studio's classes, open, for the day picked. */
+const TYPE_CHIPS = [
+  { label: 'Yoga', type: 'Yoga' },
+  { label: 'Pilates', type: 'Pilates & mobility' },
+]
 const shortName = (t = '') => t.replace(/\s*(Yoga Resort|Nosara|Studio|Centre|Center)\b/gi, '').replace(/\s+·.*$/, '').trim().slice(0, 22)
 const DAYS_AHEAD = 14
 /** A studio's website: its home page and the plain address (the schedule itself is shown here on Xanadu). */
@@ -456,6 +461,12 @@ export default function CalendarPage() {
   const retreatShelf = day === 'all' && !pin && !q.trim() ? matches.filter((e) => e.start_date >= today && isRetreat(e)).slice(0, 10) : []
   const dayTitle = (k) => k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
   const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0) + shelf.length
+  // Yoga or Pilates picked on its own: the studios' timetables open under each day, with the studios listed up top
+  const studioPick = types.length > 0 && types.every((t) => TYPE_CHIPS.some((c) => c.type === t))
+  const studioCounts = studioPick
+    ? [...classes.filter((c) => day !== 'all' || c.date <= addDays(today, 6)).reduce((m, c) => m.set(c.studio, (m.get(c.studio) ?? 0) + 1), new Map()).entries()].sort((x, y) => y[1] - x[1])
+    : []
+  const studioPin = (name) => { const st = studios.find((x) => x.name === name); return st?.spot ? spotKey(st.spot) : null }
   const familyOn = (f) => FAMILIES.find((x) => x.label === f).types.every((t) => types.includes(t))
   const toggleFamily = (f) => {
     const fam = FAMILIES.find((x) => x.label === f).types
@@ -530,6 +541,10 @@ export default function CalendarPage() {
                 )}
               </Dropdown>
               <button type="button" className={`cal-chip rt-retreat-chip ${retreats ? 'is-on' : ''}`} aria-pressed={retreats} onClick={() => { setRetreats((x) => !x); setPicked(null) }}>Retreats</button>
+              {TYPE_CHIPS.map((c) => {
+                const on = types.includes(c.type)
+                return <button key={c.type} type="button" className={`cal-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => { setTypes((cur) => on ? cur.filter((x) => x !== c.type) : [...cur, c.type]); setPicked(null) }}>{c.label}</button>
+              })}
               {CHIPS.map((c) => (
                 <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
               ))}
@@ -686,6 +701,20 @@ export default function CalendarPage() {
               </section>
             )}
 
+            {!retreats && studioCounts.length > 0 && (
+              <section className="rt-shelf rt-studios">
+                <h2 className="rt-shelf-h">Studios with classes {day === 'all' ? 'this week' : day === 'weekend' ? 'this weekend' : fmtDay(day, { weekday: 'long' })}</h2>
+                <div className="rt-studio-row" role="group" aria-label="Studios">
+                  <button type="button" className={`cal-chip ${!picked ? 'is-on' : ''}`} aria-pressed={!picked} onClick={() => setPicked(null)}>All studios · {studioCounts.reduce((n, [, x]) => n + x, 0)}</button>
+                  {studioCounts.map(([name, n]) => {
+                    const k = studioPin(name)
+                    const on = !!k && picked === k
+                    return <button key={name} type="button" className={`cal-chip ${on ? 'is-on' : ''}`} aria-pressed={on} disabled={!k} onClick={() => setPicked(on ? null : k)}>{name} · {n}</button>
+                  })}
+                </div>
+              </section>
+            )}
+
             {!retreats && shelf.length > 0 && (
               <section className="rt-shelf">
                 <h2 className="rt-shelf-h">Every week</h2>
@@ -703,7 +732,7 @@ export default function CalendarPage() {
             )}
 
             {!retreats && days.map(([k, list, cls]) => (
-              <DayBlock key={`${k}-${picked ?? ""}`} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin} me={me} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
+              <DayBlock key={`${k}-${picked ?? ""}`} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin || studioPick} me={me} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
             ))}
           </div>
         )}

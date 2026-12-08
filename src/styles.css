@@ -1667,6 +1667,9 @@ html.modal-open { overflow: hidden; }
 .rt-shelf-h, .rr-part-h { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 10px; }
 .rt-shelf-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 240px); gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .rt-shelf-row::-webkit-scrollbar { display: none; }
+.rt-studio-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.rt-studio-row::-webkit-scrollbar { display: none; }
+.rt-studio-row .cal-chip { flex: none; }
 .rt-reg { display: flex; flex-direction: column; gap: 3px; padding: 14px; border-radius: 16px; border: 1px solid rgba(246, 241, 232, .1); background: rgba(16, 27, 44, .55); transition: border-color .3s; }
 .rt-reg:hover { border-color: rgba(181, 139, 224, .5); }
 .rt-reg small { font-size: 12px; color: var(--gold-soft); }
