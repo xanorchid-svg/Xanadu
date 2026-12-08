@@ -418,7 +418,7 @@ export default function CalendarPage() {
       p.studios = [...(p.studios ?? []), st]
       p.place = p.studios.map((x) => x.name).join(' & ')
       p.label = p.studios.map((x) => shortName(x.name)).join(' & ')
-      p.title = `${p.place} · ${p.studios.every((x) => x.note && !x.has) ? 'by reservation' : 'classes'}${p.count ? ` and ${p.count} gathering${p.count > 1 ? 's' : ''}` : ''}`
+      p.title = `${p.place} · ${p.studios.every((x) => x.note && !x.has) ? (p.studios[0].pinLabel ?? 'by reservation') : 'classes'}${p.count ? ` and ${p.count} gathering${p.count > 1 ? 's' : ''}` : ''}`
       by.set(k, p)
     }
     return [...by.values()]
