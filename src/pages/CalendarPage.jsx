@@ -196,7 +196,6 @@ const partOf = (e) => {
 const PARTS = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Time to be confirmed']
 /** The same gathering on more than one date: a weekly or regular gathering. */
 const seriesKey = (e) => `${(e.title ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}|${(e.venue ?? '').toLowerCase().slice(0, 12)}`
-const weekdayPlural = (d) => `${fmtDay(d, { weekday: 'long' })}s`
 
 /** One gathering as a row: the time big on the left, what and where in the middle, a small picture on the right. */
 function EventRow({ e, day, weekly, me }) {
@@ -388,7 +387,7 @@ export default function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [matches, a, b, nowMin])
 
-  // gatherings that come back again and again: on "Upcoming" they sit once on the Every week shelf
+  // gatherings that come back again and again, marked Weekly on each day they happen
   const series = useMemo(() => {
     const by = new Map()
     for (const e of matches) { if (!e.start_date || (e.end_date && e.end_date !== e.start_date)) continue; const k = seriesKey(e); by.set(k, [...(by.get(k) ?? []), e]) }
@@ -478,11 +477,8 @@ export default function CalendarPage() {
       .filter(([, l, c]) => !pin || l.length || c.length)
   }, [shown, pin, day, a, b, classes, today, classSpot])
 
-  const shelf = day === 'all' && !pin && !q.trim()
-    ? [...series.values()].map((l) => l.find((e) => notOver(e)) ?? l[0]).filter(Boolean).sort((x, y) => x.start_date.localeCompare(y.start_date)).slice(0, 8)
-    : []
   const dayTitle = (k) => k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
-  const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0) + shelf.length
+  const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0)
   // Yoga or Pilates picked on its own: the studios' timetables open under each day, with the studios listed up top
   const studioPick = types.length > 0 && types.every((t) => TYPE_CHIPS.some((c) => c.type === t))
   const studioCounts = studioPick
@@ -789,22 +785,7 @@ export default function CalendarPage() {
               </section>
             )}
 
-            {!retreats && shelf.length > 0 && (
-              <section className="rt-shelf">
-                <h2 className="rt-shelf-h">Every week</h2>
-                <div className="rt-shelf-row">
-                  {shelf.map((e) => (
-                    <a key={e.id} href={`/event/${e.id}`} className="rt-reg" data-cursor="hover">
-                      <small>{weekdayPlural(e.start_date)}{e.start_time ? ` · ${e.start_time}` : ''}</small>
-                      <b>{e.title}</b>
-                      <span>{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
-                      <em>Next: {e.start_date === today ? 'today' : e.start_date === addDays(today, 1) ? 'tomorrow' : fmtDay(e.start_date, { weekday: 'short', month: 'short', day: 'numeric' })}</em>
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )}
-
+            {/* the Every week shelf is gone too: regulars show only on the days they happen, marked Weekly (Xan, Dec 8, 2026) */}
             {!retreats && days.map(([k, list, cls]) => (
               <DayBlock key={`${k}-${picked ?? ""}`} day={k} list={list} classes={cls} series={series} timed={times.length > 0} openClasses={!!pin || studioPick} me={me} title={day === 'all' || day === 'weekend' || !day ? dayTitle(k) : dayTitle(k)} />
             ))}
