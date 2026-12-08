@@ -6,19 +6,12 @@ import { logClick } from '../lib/events'
 
 const ORDER = ['Health & healing', 'Bodywork & beauty', 'Movement & practice', 'Kids & family', 'Pets', 'Home & repairs', 'Cars & getting around', 'Food & shops', 'Stays & spaces']
 
-/** Costa Rican mobiles (6, 7, 8…) and foreign numbers open WhatsApp; landlines (2…) open the phone. */
-function phoneLink(phone = '') {
-  const d = phone.replace(/[^\d]/g, '')
-  if (!d) return null
-  const n = d.length === 8 ? `506${d}` : d
-  const landline = n.startsWith('5062')
-  return landline ? { href: `tel:+${n}`, label: 'Call', kind: 'phone' } : { href: `https://wa.me/${n}`, label: 'WhatsApp', kind: 'whatsapp' }
-}
+/** Phone numbers and emails stay with the Xanadu team (they came from the community groups); people ask us for them. */
+const askLink = (r) => `mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Contact for ${r.name}`)}&body=${encodeURIComponent(`Hi Xanadu, could you share the contact for ${r.name} (${r.ask})? Thank you!`)}`
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' } }
 const reviewsOf = (id) => id ? `https://www.google.com/maps/place/?q=place_id:${id}` : ''
 
 function Rec({ r }) {
-  const p = phoneLink(r.phone)
   const tap = (kind) => () => logClick(null, kind, r.name)
   return (
     <li className="lf-rec">
@@ -29,11 +22,10 @@ function Rec({ r }) {
       {r.about && <p>{r.about}</p>}
       {r.area && <small>{r.area}</small>}
       <p className="lf-actions">
-        {p && <a href={p.href} target="_blank" rel="noopener" onClick={tap(p.kind)}>{p.label}</a>}
         {r.website && <a href={r.website} target="_blank" rel="noopener" onClick={tap('link')}>{host(r.website)}</a>}
         {r.instagram && <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener" onClick={tap('instagram')}>@{r.instagram}</a>}
-        {r.email && <a href={`mailto:${r.email}`} onClick={tap('email')}>Email</a>}
         {r.google_place_id && <a href={reviewsOf(r.google_place_id)} target="_blank" rel="noopener" onClick={tap('link')}>Google reviews</a>}
+        {r.has_contact && <a href={askLink(r)} onClick={tap('email')}>Ask us for their number</a>}
       </p>
     </li>
   )
@@ -47,7 +39,7 @@ export default function LookingFor() {
 
   useEffect(() => {
     let live = true
-    select('community_recommendations', { select: 'id,ask,category,name,about,area,phone,website,instagram,email,google_place_id,mentions,asked_on', status: 'eq.live' })
+    select('community_recommendations', { select: 'id,ask,category,name,about,area,website,instagram,google_place_id,mentions,asked_on,has_contact', status: 'eq.live' })
       .then(({ data }) => { if (live && data) setRows(data) }, () => {})
     return () => { live = false }
   }, [])

@@ -705,6 +705,7 @@ export default function CalendarPage() {
 
         {/* Sessions paused by Xan (Dec 3, 2026) until Facilitators have applied; bring back with <SessionsTeaser /> */}
         <LookingFor />
+        <p className="rt-sess-host">Gatherings are run by independent organizers, not by Xanadu. Details can change, so check with the organizer before you go. <a href="/terms">Terms</a></p>
         <CalendarJoin />
         <FlyerView />
         <ListFab />
