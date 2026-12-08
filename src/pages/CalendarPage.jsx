@@ -203,7 +203,7 @@ function EventRow({ e, day, weekly, me }) {
   const spot = me ? spotOf(e) : null
   const verified = !!(e.space_id || e.facilitator_id)
   const t = (e.start_time ?? '').trim().match(/^(\d{1,2}(?::\d{2})?)\s*(am|pm)?/i)
-  const running = day && e.start_date < day
+  const running = day && e.start_date < day && !joinMidway(e)
   return (
     <a href={`/event/${e.id}`} className="rr" data-cursor="hover">
       <span className="rr-time">
@@ -255,8 +255,9 @@ function RetreatList({ list }) {
 
 /** A day's gatherings, in morning, afternoon and evening. */
 function DayBlock({ day, list, classes, title, series, timed, openClasses, me }) {
-  const now = timed ? [] : list.filter((e) => e.start_date < day)
-  const rest = list.filter((e) => e.start_date >= day)
+  // drop-ins sit at their time on each day they run; anything else that began earlier is "Also running"
+  const now = timed ? [] : list.filter((e) => e.start_date < day && !joinMidway(e))
+  const rest = list.filter((e) => e.start_date >= day || joinMidway(e))
   return (
     <section className="cal-day">
       {title && (
@@ -368,6 +369,9 @@ export default function CalendarPage() {
     return events.filter((e) => {
       if (free && !isFree(e)) return false
       if (retreats && !isRetreat(e)) return false
+      // retreats stay off the everyday calendar: they show once Retreats is picked (Xan, Dec 8, 2026).
+      // A retreat with drop-in days still shows, on every day it runs.
+      if (!retreats && isRetreat(e) && !joinMidway(e) && !types.includes('Retreats')) return false
       if (times.length && !times.includes(partOf(e))) return false
       if (far && me) { const s = spotOf(e); if (!s || miles(me, s) > far) return false }
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
@@ -456,10 +460,14 @@ export default function CalendarPage() {
   const days = useMemo(() => {
     const list = pin ? shown.filter((e) => { const s = spotOf(e); return s && spotKey(s) === pin.key }) : shown
     const by = new Map()
+    const put = (k, e) => { if (!by.has(k)) by.set(k, []); by.get(k).push(e) }
     for (const e of list) {
       const k = e.start_date < a ? a : e.start_date
-      if (!by.has(k)) by.set(k, [])
-      by.get(k).push(e)
+      // drop-in gatherings over several days sit on every day they run (up to two months ahead)
+      if (e.end_date && e.end_date > e.start_date && joinMidway(e)) {
+        const last = [endOf(e), b, addDays(a, 60)].sort()[0]
+        for (let d = k; d <= last; d = addDays(d, 1)) put(d, e)
+      } else put(k, e)
     }
     if (day !== 'all') for (let d = a; d <= b; d = addDays(d, 1)) if (!by.has(d)) by.set(d, [])
     const cls = new Map()
@@ -473,7 +481,6 @@ export default function CalendarPage() {
   const shelf = day === 'all' && !pin && !q.trim()
     ? [...series.values()].map((l) => l.find((e) => notOver(e)) ?? l[0]).filter(Boolean).sort((x, y) => x.start_date.localeCompare(y.start_date)).slice(0, 8)
     : []
-  const retreatShelf = day === 'all' && !pin && !q.trim() ? matches.filter((e) => e.start_date >= today && isRetreat(e)).slice(0, 10) : []
   const dayTitle = (k) => k === today ? `Today · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : k === addDays(today, 1) ? `Tomorrow · ${fmtDay(k, { month: 'long', day: 'numeric' })}` : fmtDay(k)
   const count = days.reduce((n, [, l, c]) => n + l.length + c.length, 0) + shelf.length
   // Yoga or Pilates picked on its own: the studios' timetables open under each day, with the studios listed up top
@@ -767,16 +774,7 @@ export default function CalendarPage() {
               <RetreatList list={shown.filter((e) => e.start_date >= today)} />
             )}
 
-            {!retreats && retreatShelf.length > 0 && (
-              <section className="rt-shelf">
-                <div className="rt-shelf-top">
-                  <h2 className="rt-shelf-h">Retreats</h2>
-                  <button type="button" className="rt-shelf-all" onClick={() => setRetreats(true)}>See all retreats →</button>
-                </div>
-                <div className="rt-shelf-row rc-row">{retreatShelf.map((e) => <RetreatCard key={e.id} e={e} />)}</div>
-              </section>
-            )}
-
+            {/* the Retreats shelf no longer sits on top of Upcoming: retreats show only once Retreats is picked (Xan, Dec 8, 2026) */}
             {!retreats && studioCounts.length > 0 && (
               <section className="rt-shelf rt-studios">
                 <h2 className="rt-shelf-h">Studios with classes {day === 'all' ? 'this week' : day === 'weekend' ? 'this weekend' : fmtDay(day, { weekday: 'long' })}</h2>
