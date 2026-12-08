@@ -8,4 +8,4 @@ const emit = () => subs.forEach((f) => f())
 export const openJoin = () => { open = true; emit() }
 export const closeJoin = () => { open = false; emit() }
 export const useJoinOpen = () =>
-  useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => open)
+  useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => open, () => false)

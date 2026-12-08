@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- entry file, not hot-reloaded */
 import React, { lazy, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
+import { setHydrating, HydrationDone } from './lib/hydrate'
 import App from './App.jsx'
 // the deeper pages load only when someone opens them
 const PathPage = lazy(() => import('./pages/PathPage.jsx'))
@@ -54,8 +55,23 @@ if (['/events', '/calendar', '/constellation', '/rituals'].includes(path)) windo
 const titles = { '/apply/container': 'Apply as a Container', '/apply/facilitator': 'Apply as a Facilitator', '/privacy': 'Privacy Policy', '/terms': 'Terms of Service', '/path': 'How the match works', '/trust': 'How we verify', '/story': 'Our story', '/creation': 'Our story', '/living-network': 'The living network', '/origin': 'The Origin', '/calendar': 'Gatherings', '/events': 'Gatherings', '/constellation': 'Gatherings', '/gatherings': 'Gatherings · Nosara', '/share': 'List your gathering', '/list-your-gathering': 'List your gathering' }
 if (titles[path]) document.title = `${titles[path]} — Xanadu`
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const root = document.getElementById('root')
+const tree = (
   <React.StrictMode>
-    <Suspense fallback={null}><Page /></Suspense>
+    <Suspense fallback={null}><Page /><HydrationDone /></Suspense>
   </React.StrictMode>
 )
+// The home and Gatherings pages arrive already drawn (scripts/prerender.mjs). Take that HTML over in place rather than
+// redrawing it, so nothing flickers and the opening animations carry on. A Gatherings link carrying filters
+// (?day=weekend…) is drawn fresh instead, since the built page shows the unfiltered view.
+const built = root.dataset.prerendered
+const canonical = path === '/rituals' ? '/gatherings' : path
+if (built && built === canonical && (path === '/' || !window.location.search)) {
+  setHydrating(true)
+  ReactDOM.hydrateRoot(root, tree, {
+    onRecoverableError: (e) => console.warn('[xanadu] prerender mismatch, page redrawn:', e?.message ?? e),
+  })
+} else {
+  root.textContent = ''
+  ReactDOM.createRoot(root).render(tree)
+}

@@ -10,7 +10,7 @@ export const setStay = (patch) => {
 }
 
 export const useStay = () =>
-  useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
+  useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state, () => state)
 
 export const describeStay = (s) =>
   [s.seeking.length ? s.seeking.join(', ') : null, s.length, s.work, s.where.length ? s.where.join(', ') : null].filter(Boolean).join(' · ')

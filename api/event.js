@@ -1,7 +1,7 @@
 /* global process */
 // Link previews for WhatsApp, Instagram, iMessage and the rest. The site is a single-page app, so link
 // previewers (which don't run JavaScript) would only ever see the home page's title and picture. This function
-// serves the same index.html with the right title, description and picture for one gathering (/event/:id) or for
+// serves the site's empty page shell (dist/app.html) with the right title, description and picture for one gathering (/event/:id) or for
 // the Gatherings page, then the app loads as usual.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -16,8 +16,8 @@ const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekd
 let shell = ''
 async function indexHtml(host) {
   if (shell) return shell
-  try { shell = readFileSync(join(process.cwd(), 'dist', 'index.html'), 'utf8'); return shell } catch { /* not bundled */ }
-  const res = await fetch(`https://${host && /dreamxanadu\.com$/.test(host) ? host : 'dreamxanadu.com'}/index.html`)
+  try { shell = readFileSync(join(process.cwd(), 'dist', 'app.html'), 'utf8'); return shell } catch { /* not bundled */ }
+  const res = await fetch(`https://${host && /dreamxanadu\.com$/.test(host) ? host : 'dreamxanadu.com'}/app.html`)
   shell = await res.text()
   return shell
 }

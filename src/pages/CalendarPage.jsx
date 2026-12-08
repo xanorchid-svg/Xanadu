@@ -11,6 +11,7 @@ import LookingFor from '../components/LookingFor'
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
 import { specialOn } from '../lib/specialDays'
+import { useHydrated } from '../lib/hydrate'
 
 const EventMap = lazy(() => import('../components/EventMap'))
 
@@ -269,6 +270,7 @@ function DayBlock({ day, list, classes, title, series, timed, openClasses, me })
 }
 
 export default function CalendarPage() {
+  const hydrated = useHydrated()
   const today = useMemo(() => iso(new Date()), [])
   const { events, loading, failed } = useEvents({ kids: true })
   const studioClasses = useStudioClasses()
@@ -477,7 +479,12 @@ export default function CalendarPage() {
             </div>
             <div className="rt-days" role="group" aria-label="When">
               <button type="button" className={`rt-day is-wide ${day === 'all' ? 'is-on' : ''}`} aria-pressed={day === 'all'} onClick={() => pickDay('all')}><b>Upcoming</b><small>All</small></button>
-              {strip.map((d, i) => (
+              {!hydrated ? (
+                // prerendered: the dates fill in as the page wakes, so a page built yesterday never shows yesterday as Today
+                Array.from({ length: DAYS_AHEAD + 1 }, (_, i) => (
+                  <button key={i} type="button" className={`rt-day ${i === 2 ? 'is-wide' : ''}`} tabIndex={-1} aria-hidden="true"><b>{['Today', 'Tmrw', 'Weekend'][i] ?? '\u00a0'}</b><small>&nbsp;</small></button>
+                ))
+              ) : strip.map((d, i) => (
                 <button key={d} type="button" className={`rt-day ${day === d ? 'is-on' : ''}`} aria-pressed={day === d} onClick={() => pickDay(d)}>
                   <b>{i === 0 ? 'Today' : i === 1 ? 'Tmrw' : fmtDay(d, { weekday: 'short' })}</b>
                   <small>{i < 2 ? fmtDay(d, { weekday: 'short', day: 'numeric' }) : at(d).getDate()}</small>

@@ -1,7 +1,8 @@
 // The community calendar on dreamxanadu.com: the same live events members see in the app, open to everyone.
 // Reads only what's public (RLS "community events: guests read live"); who's going and chat stay in the app.
 import { useEffect, useState } from 'react'
-import { select, rpc } from './db'
+import { select, rpc, liveList } from './db'
+import { hydrating } from './hydrate'
 
 /* ---------- Types: the same lists as the app (src/events.ts in xanadu-app), so filters speak one language ---------- */
 export const CATEGORIES = [
@@ -221,7 +222,7 @@ const loadLive = () => {
     window.__xanaduEvents = null
     return early.then((data) => (data ? { data, error: null } : loadLive()))
   }
-  return select('community_events', { select: COLS, status: 'eq.live', order: 'start_date.asc.nullslast', limit: 400 })
+  return liveList('events', 'community_events', { select: COLS, status: 'eq.live', order: 'start_date.asc.nullslast', limit: 400 })
 }
 
 /** Approved events that haven't ended, soonest first. Pass { kids: true } to include the kids-only ones. */
@@ -231,7 +232,8 @@ export function useEvents({ kids = false } = {}) {
     return (rows ?? []).filter((e) => (!e.start_date || (e.end_date || e.start_date) >= today) && (kids || !kidsOnly(e))).sort(sortEvents)
   }
   const [state, setState] = useState(() => {
-    const c = readCache()
+    // a prerendered page starts exactly as it was built (still loading); the saved list is applied right after
+    const c = hydrating ? null : readCache()
     return c ? { events: shape(c.rows), loading: false, failed: false } : { events: [], loading: true, failed: false }
   })
   useEffect(() => {
@@ -282,7 +284,7 @@ export function useStudioClasses() {
   const [classes, setClasses] = useState([])
   useEffect(() => {
     let live = true
-    select('studio_classes', { select: CLASS_COLS, active: 'eq.true', limit: 1000 })
+    liveList('classes', 'studio_classes', { select: CLASS_COLS, active: 'eq.true', limit: 1000 })
       .then(({ data }) => { if (live) setClasses(data ?? []) })
     return () => { live = false }
   }, [])

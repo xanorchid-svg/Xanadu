@@ -21,6 +21,19 @@ export async function select(table, params = {}) {
   }
 }
 
+/**
+ * A public list (events, classes, recommendations) from the site's own copy on Vercel, kept for a minute close to
+ * the visitor (api/live.js). Falls back to reading the database directly if that copy can't be reached
+ * (for example while running the site locally).
+ */
+export async function liveList(kind, table, params) {
+  try {
+    const r = await fetch(`/api/live?kind=${kind}`)
+    if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) return { data: await r.json(), error: null }
+  } catch { /* fall through */ }
+  return select(table, params)
+}
+
 /** Call a public database function. Resolves to { data, error } like supabase.rpc. */
 export async function rpc(fn, args = {}) {
   try {

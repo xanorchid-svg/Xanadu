@@ -45,7 +45,7 @@ export default function StarRing({ mode = 'scroll', className = '' }) {
         {Array.from({ length: N }).map((_, i) => {
           const a = (i / N) * Math.PI * 2 - Math.PI / 2
           return (
-            <span key={i} className="fc-star" style={{ left: `${50 + Math.cos(a) * 37.5}%`, top: `${50 + Math.sin(a) * 37.5}%`, '--c': IRI[i % IRI.length] }} />
+            <span key={i} className="fc-star" style={{ left: `${(50 + Math.cos(a) * 37.5).toFixed(3)}%`, top: `${(50 + Math.sin(a) * 37.5).toFixed(3)}%`, '--c': IRI[i % IRI.length] }} />
           )
         })}
       </div>

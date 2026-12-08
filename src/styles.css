@@ -22,8 +22,8 @@
   --iri: linear-gradient(115deg, #9DBB7A 0%, #6FB7BF 18%, #8F9BE6 36%, #B58BE0 54%, #E09AC4 72%, #E8BF8A 88%, #9DBB7A 100%);
   --iri-pearl: linear-gradient(115deg, #EDD8B4 0%, #CFE6DA 20%, #CBD0F3 40%, #E3CAEE 60%, #F1CCDA 80%, #EDD8B4 100%);
 
-  --serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
-  --sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --serif: 'Cormorant Garamond', 'Cormorant', 'Cormorant Fallback', Georgia, serif;
+  --sans: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: clamp(20px, 6vw, 96px);
 }

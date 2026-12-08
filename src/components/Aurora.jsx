@@ -94,16 +94,23 @@ void main(){
 }
 `
 
-// star positions are made once, as box-shadows on a single tiny element: hundreds of stars, almost free
-const starField = (n, alpha) =>
+// star positions are made once, as box-shadows on a single tiny element: hundreds of stars, almost free.
+// The scatter is seeded, so the prerendered page and the live page draw the very same sky.
+const seeded = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+const starField = (n, alpha, random) =>
   Array.from({ length: n }, () => {
-    const x = (Math.random() * 100).toFixed(2)
-    const y = (Math.random() * 100).toFixed(2)
-    const c = ['246,241,232', '232,191,138', '181,139,224', '111,183,191'][Math.floor(Math.random() * 4)]
-    return `${x}vw ${y}vh rgba(${c},${(alpha * (0.4 + Math.random() * 0.6)).toFixed(2)})`
+    const x = (random() * 100).toFixed(2)
+    const y = (random() * 100).toFixed(2)
+    const c = ['246,241,232', '232,191,138', '181,139,224', '111,183,191'][Math.floor(random() * 4)]
+    return `${x}vw ${y}vh rgba(${c},${(alpha * (0.4 + random() * 0.6)).toFixed(2)})`
   }).join(',')
-const STARS1 = starField(220, 0.8)
-const STARS2 = starField(60, 0.9)
+const STARS1 = starField(220, 0.8, seeded(7))
+const STARS2 = starField(60, 0.9, seeded(11))
 
 export default function Aurora() {
   const canvasRef = useRef(null)
