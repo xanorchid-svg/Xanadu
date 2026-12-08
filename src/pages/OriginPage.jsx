@@ -30,10 +30,10 @@ export default function OriginPage() {
 
       <section className="story-block">
         <Rise as="p" className="lede center">This network grows together. Every member is known. Every space is held. Every guide is witnessed.</Rise>
-        <Rise as="p" className="body center narrow">When you join, you are not a listing. You are part of something. The founding circle shapes what Xanadu becomes: its standards, its spirit and the first seekers it welcomes.</Rise>
+        <Rise as="p" className="body center narrow">When you join, you are not a listing. You are part of something. Our first spaces and guides shape what Xanadu becomes: its standards, its spirit and the first seekers it welcomes.</Rise>
         <Rise className="closing-actions" delay={0.15}>
-          <Button href={LINKS.container}>Apply as a founding Container</Button>
-          <Button href={LINKS.facilitator} variant="ghost">Apply as a founding Facilitator</Button>
+          <Button href={LINKS.container}>Apply as a Container</Button>
+          <Button href={LINKS.facilitator} variant="ghost">Apply as a Facilitator</Button>
         </Rise>
         <Rise as="p" className="founding-note center" delay={0.25}>Every application is reviewed personally.</Rise>
       </section>

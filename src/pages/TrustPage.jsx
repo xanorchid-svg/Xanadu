@@ -17,10 +17,10 @@ export default function TrustPage() {
         <p>We ask for people who have worked with them or been held by them: at least one, up to three. References are part of every review.</p>
       </Step>
       <Step n="03" title="Read by hand">
-        <p>We read every application ourselves. No automated approvals, no paid placement. The founding badge is earned, not purchased.</p>
+        <p>We read every application ourselves. No automated approvals, no paid placement. The verified badge is earned, not purchased.</p>
       </Step>
       <Step n="04" title="A conversation">
-        <p>We meet each founding member on a short call: you, your work and why you do it. Trust is built between people.</p>
+        <p>We meet each new member on a short call: you, your work and why you do it. Trust is built between people.</p>
       </Step>
       <Step n="05" title="Welcome, and every offering after">
         <p>Only then does a profile go live. Each new retreat, training or volunteer exchange is reviewed again before it appears. And only guests who booked through Xanadu can leave a review.</p>

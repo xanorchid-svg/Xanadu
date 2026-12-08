@@ -113,14 +113,14 @@ function DemoHost() {
   const steps = ['Application received', 'Review, by hand', 'Intro call', 'Welcome to Xanadu']
   return (
     <div className="scr demo-host">
-      <p className="scr-k">For founding hosts and guides</p>
-      <p className="scr-title sm">Your <Shimmer>founding</Shimmer> application</p>
+      <p className="scr-k">For hosts and guides</p>
+      <p className="scr-title sm">Your <Shimmer>Xanadu</Shimmer> application</p>
       <ol className="d-steps">
         {steps.map((s, i) => (
           <li key={s} style={{ '--d': `${0.6 + i * 0.8}s` }}><span>{i < 3 ? '✓' : i + 1}</span>{s}</li>
         ))}
       </ol>
-      <div className="d-badge" style={{ '--d': '3.6s' }}>✦ Founding member</div>
+      <div className="d-badge" style={{ '--d': '3.6s' }}>✦ Verified member</div>
     </div>
   )
 }

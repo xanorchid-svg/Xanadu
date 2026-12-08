@@ -24,15 +24,15 @@ const HOLDS = [
 
 const COPY = {
   container: {
-    eyebrow: 'Founding Containers',
+    eyebrow: 'For Containers',
     title: <>Apply to hold a space <Shimmer>in Xanadu</Shimmer></>,
-    lede: 'Founding Containers join free. Every space is personally reviewed before it joins, and we’ll notify you once we review your application.',
+    lede: 'Containers join free. Every space is personally reviewed before it joins, and we’ll notify you once we review your application.',
     steps: ['Your account', 'Your space', 'The spirit', 'Details', 'Trust'],
   },
   facilitator: {
-    eyebrow: 'Founding Facilitators',
+    eyebrow: 'For Facilitators',
     title: <>Apply to guide <Shimmer>with Xanadu</Shimmer></>,
-    lede: 'Founding Facilitators join free. Every guide is personally reviewed before joining, and we’ll notify you once we review your application.',
+    lede: 'Facilitators join free. Every guide is personally reviewed before joining, and we’ll notify you once we review your application.',
     steps: ['Your account', 'You', 'Your practice', 'Training', 'Trust'],
   },
 }
