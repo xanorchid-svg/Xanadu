@@ -45,10 +45,10 @@ export function OpenToAll() {
   return (
     <section id="open" className="offer">
       <div className="wrap">
-        <p className="eyebrow center">Open to everyone · Now in Nosara, Costa Rica</p>
+        <p className="eyebrow center">Open to everyone · Now in Nosara, Costa Rica</p>
         <Reveal className="display center">No account <Shimmer>needed</Shimmer>.</Reveal>
         <Rise as="p" className="body center narrow">
-          Start with the gatherings. Everything happening around Nosara is in one calendar, open to anyone, so you can find your way in before you ever sign up.
+          Trusted spaces, guides and gatherings for a different way of living. Start with the gatherings: everything happening around Nosara is in one calendar, open to anyone, so you can find your way in before you ever sign up.
         </Rise>
 
         <div className="offer-grid">

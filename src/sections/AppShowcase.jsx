@@ -42,7 +42,7 @@ function DemoStay() {
 
 function DemoMatch() {
   const cards = [
-    { t: 'A season in the jungle', s: 'Costa Rica · Example space', tags: ['Jungle', 'Training', 'A season'], c: '#86A06A' },
+    { t: 'A season in the jungle', s: 'Costa Rica · Example space', tags: ['Jungle', 'Training', 'A season'], c: '#86A06A' },
     { t: 'Breathwork teacher training', s: 'Bali · Example offering', tags: ['Training', 'Breathwork'], c: '#B58BE0' },
     { t: 'Volunteer by the ocean', s: 'Portugal · Example space', tags: ['Ocean', 'Volunteer'], c: '#7FB3C2' },
   ]

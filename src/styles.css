@@ -94,7 +94,10 @@ img, svg, canvas { display: block; }
   max-width: 900px;
   margin-bottom: 30px;
 }
-.display, .lede, .body, .stay-q, .door-text, .pillar-text, .deep-prose p { text-wrap: pretty; }
+/* never leave one word alone on a line: paragraphs wrap "pretty", headings balance (Reveal headings keep their last two words together) */
+p, li, dd, dt, figcaption, blockquote, label span, .display, .lede, .body, .stay-q, .door-text, .pillar-text, .deep-prose p { text-wrap: pretty; }
+h1, h2, h3, h4 { text-wrap: balance; }
+.rw-last { white-space: nowrap; }
 .stay-q, .deep-h { text-wrap: balance; }
 .reveal { text-wrap: wrap; }
 .body {

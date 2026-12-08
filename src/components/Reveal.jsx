@@ -28,6 +28,12 @@ export function Reveal({ as = 'h2', children, className = '', delay = 0, stagger
       out.push(wrap(child, `${ci}`))
     }
   })
+  // never leave the last word alone on a line: keep the final two words (and the space between) together
+  const words = out.reduce((a, n, k) => (n !== ' ' && n?.type !== 'br' ? [...a, k] : a), [])
+  if (words.length >= 3) {
+    const from = words[words.length - 2]
+    out.splice(from, out.length - from, <span className="rw-last" key="last">{out.slice(from)}</span>)
+  }
   return (
     <Tag ref={ref} className={`reveal ${className}`}>
       {out}

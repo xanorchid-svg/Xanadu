@@ -502,7 +502,7 @@ export default function CalendarPage() {
         <div className="rt-bar">
           <div className="rt-inner">
             <div className="rt-head">
-              <h1 className="rt-title"><Shimmer>Gatherings</Shimmer> <span>· Nosara, Costa Rica</span></h1>
+              <h1 className="rt-title"><Shimmer>Gatherings</Shimmer> <span>· Nosara, Costa Rica</span></h1>
               <p className="rt-tagline">weaving your xanadu one ritual at a time</p>
               <a href="/share" className="rt-list-pill" data-cursor="hover">+ List your gathering</a>
             </div>
