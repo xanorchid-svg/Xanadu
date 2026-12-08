@@ -11,6 +11,7 @@ const KEY = 'sb_publishable_7jInxBTTLrcqSP_OgCZApA_NlZG8Mpg'
 const SITE = 'https://www.dreamxanadu.com'
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const verOf = (u) => [...u].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 
 let shell = ''
@@ -31,6 +32,8 @@ function withMeta(html, m) {
     `<meta property="og:type" content="${m.type ?? 'website'}" />`,
     `<meta property="og:url" content="${esc(m.url)}" />`,
     `<meta property="og:image" content="${esc(m.image)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
     `<meta property="og:site_name" content="Xanadu" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(m.title)}" />`,
@@ -67,7 +70,8 @@ export default async function handler(req, res) {
           title: `${e.title} · ${when || 'Nosara'}`,
           description: [where, e.price_note, (e.description ?? '').slice(0, 160)].filter(Boolean).join(' · '),
           url: `${SITE}/event/${req.query.id}`,
-          image: e.photo_url || `${SITE}/og-gatherings.jpg`,
+          // the flyer as a JPEG sized for previews (api/og.js); v= changes when the flyer does, so apps refetch it
+          image: e.photo_url ? `${SITE}/api/og?id=${req.query.id}&v=${verOf(e.photo_url)}` : `${SITE}/og-gatherings.jpg`,
           type: 'article',
         }
       }

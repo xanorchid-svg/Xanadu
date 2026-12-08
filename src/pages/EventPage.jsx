@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import Shell from '../components/Shell'
+import EventArt from '../components/EventArt'
 import Button from '../components/Button'
 import { openJoin } from '../lib/joinModal'
 import { categoriesOf, contactLink, downloadIcs, googleCalendarUrl, logClick, safeLink, thumb, timeRange, useEvent, whenText } from '../lib/events'
@@ -25,7 +26,8 @@ export default function EventPage({ id }) {
     logClick(e.id, 'share')
     const url = `${window.location.origin}/event/${e.id}`
     try {
-      if (navigator.share) await navigator.share({ title: e.title, url })
+      // the link alone, so the message on a phone shows the same preview card as a pasted link on a computer
+      if (navigator.share) await navigator.share({ url })
       else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000) }
     } catch { /* they closed the share sheet */ }
   }
@@ -59,7 +61,9 @@ export default function EventPage({ id }) {
         <div className="ev">
           <a href="/gatherings" className="deep-back" data-cursor="hover">← All gatherings</a>
           <div className="ev-grid">
-            {e.photo_url && <div className="ev-poster"><img src={thumb(e.photo_url, 1000)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt={`Poster for ${e.title}`} /></div>}
+            <div className="ev-poster">{e.photo_url
+              ? <img src={thumb(e.photo_url, 1000)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt={`Poster for ${e.title}`} />
+              : <EventArt e={e} />}</div>
             <div className="ev-info">
               <p className="eyebrow">{verified ? 'From a verified host ✦' : 'Shared by the community · not verified'}</p>
               <h1 className="ev-title">{e.title}</h1>

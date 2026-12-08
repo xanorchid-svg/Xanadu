@@ -11,6 +11,7 @@ import LookingFor from '../components/LookingFor'
 import CalendarViews from '../components/CalendarViews'
 import { spanLabel, step } from '../lib/calendarSpan'
 import { specialOn } from '../lib/specialDays'
+import EventArt from '../components/EventArt'
 import { useHydrated } from '../lib/hydrate'
 
 const EventMap = lazy(() => import('../components/EventMap'))
@@ -58,7 +59,7 @@ const range = (e) => {
  * Tapping it opens the whole flyer, readable, without leaving the list.
  */
 function FlyerThumb({ e, className, width, contain = false }) {
-  if (!e.photo_url) return <span className={className} aria-hidden="true"><i>✦</i></span>
+  if (!e.photo_url) return <span className={className}><EventArt e={e} /></span>
   const open = (ev) => { ev.preventDefault(); ev.stopPropagation(); window.dispatchEvent(new CustomEvent('xanadu:flyer', { detail: { src: e.photo_url, title: e.title, id: e.id } })) }
   const fallback = (ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }
   return (
@@ -322,7 +323,7 @@ export default function CalendarPage() {
   const shareView = async () => {
     const url = window.location.href
     try {
-      if (navigator.share) await navigator.share({ title: 'Gatherings in Nosara · Xanadu', url })
+      if (navigator.share) await navigator.share({ url }) // the link alone, like desktop
       else { await navigator.clipboard.writeText(url); setViewCopied(true); setTimeout(() => setViewCopied(false), 2000) }
     } catch { /* closed */ }
   }
