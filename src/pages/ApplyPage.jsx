@@ -14,6 +14,7 @@ import { getLenis } from '../lib/scroll'
 const PRACTICES = ['Yoga', 'Breathwork', 'Meditation', 'Sound', 'Ecstatic dance', 'Kirtan', "Women's", "Men's", 'Residencies']
 const STAYS = ['A class or session', 'Weekly or monthly sessions', 'A weekend', '1–3 weeks', 'A month or more', 'A season', 'Community living']
 const LANDSCAPES = ['Beach', 'Ocean', 'Jungle', 'Mountains', 'Desert', 'Forest', 'Countryside', 'Town', 'City']
+const SHOW_LANDSCAPE = false // paused while Xanadu is only in Nosara (Xan, Dec 8, 2026)
 const HEARD = ['Friend or family', 'Instagram', 'Facebook', 'Google', 'TikTok', 'Other']
 // what a Facilitator holds (pick any), then what, for each (Xan, Dec 5, 2026)
 const HOLDS = [
@@ -345,7 +346,8 @@ export default function ApplyPage({ role }) {
                     <Field label="About your space"><textarea rows={6} value={f.space_about} onChange={set('space_about')} placeholder="The land, the spirit of the place and who it’s for." /></Field>
                     <Group label="Practices you host"><Chips options={PRACTICES} value={f.practices} onChange={set('practices')} /></Group>
                     <Group label="What you welcome" sub="From drop-in classes to people who live here. Pick all that fit."><Chips options={STAYS} value={f.lifestyle} onChange={set('lifestyle')} /></Group>
-                    <Group label="Your landscape" sub="What surrounds your space."><Chips options={LANDSCAPES} value={f.lifestyle} onChange={set('lifestyle')} /></Group>
+                    {/* "Your landscape" paused while Xanadu is only in Nosara (Xan, Dec 8, 2026); bring back when it grows */}
+                    {SHOW_LANDSCAPE && <Group label="Your landscape" sub="What surrounds your space."><Chips options={LANDSCAPES} value={f.lifestyle} onChange={set('lifestyle')} /></Group>}
                     <Group label="Good for remote work?"><Chips options={['Work remotely']} value={f.lifestyle} onChange={set('lifestyle')} /></Group>
                     <label className="apply-check">
                       <input type="checkbox" checked={f.volunteer_exchange} onChange={set('volunteer_exchange')} />

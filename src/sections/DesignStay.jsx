@@ -76,14 +76,18 @@ const WORK = [
   { label: 'Just be', note: 'Nothing to do. Nowhere to be. Only rest and presence.', glyph: 'be', c: '#E09AC4', photo: '/photos/work-just-be.jpg', scene: 'Nothing but the sea and sky' },
 ]
 
-const STEPS = [
+// "Where do you feel most alive?" (beach, jungle, mountains...) is paused while Xanadu is only in Nosara (Xan, Dec 8, 2026).
+// Turn it back on with SHOW_WHERE = true when Xanadu grows to more places.
+const SHOW_WHERE = false
+const ALL_STEPS = [
   { n: '01', q: <>What are you <Shimmer>seeking</Shimmer>?</>, tint: '#B58BE0' },
   { n: '02', q: <>How <Shimmer>long</Shimmer> will you stay?</>, tint: '#6FB7BF' },
   { n: '03', q: <>Will you work, or <Shimmer>just be</Shimmer>?</>, tint: '#E09AC4' },
   { n: '04', q: <>Where do you feel most <Shimmer>alive</Shimmer>?</>, tint: null },
 ]
+const STEPS = SHOW_WHERE ? ALL_STEPS : ALL_STEPS.slice(0, 3)
 const N = STEPS.length
-const WHERE = N - 1
+const WHERE = SHOW_WHERE ? N - 1 : -1
 
 export default function DesignStay() {
   const sectionRef = useRef(null)
@@ -122,7 +126,7 @@ export default function DesignStay() {
       const x = SEEKING.find((s) => s.label === (seekHover || seeking[seeking.length - 1]))
       if (x) { tintSky(x.c, 0.5); return }
     }
-    if (step < WHERE) { tintSky(STEPS[step].tint, 0.35); return }
+    if (step !== WHERE) { tintSky(STEPS[step].tint, 0.35); return }
     const name = hover || where[where.length - 1]
     const land = LANDSCAPES.find((l) => l.name === name)
     tintSky(land ? land.color : '#B58BE0', land ? 0.95 : 0.25)
@@ -137,7 +141,7 @@ export default function DesignStay() {
 
   const toggleSeeking = (label) => setStay((s) => ({ seeking: s.seeking.includes(label) ? s.seeking.filter((n) => n !== label) : [...s.seeking, label] }))
   const pickLength = (l) => { setStay({ length: l }); setTimeout(() => goStep(2), 450) }
-  const pickWork = (w) => { setStay({ work: w }); setTimeout(() => goStep(3), 450) }
+  const pickWork = (w) => { setStay({ work: w }); if (SHOW_WHERE) setTimeout(() => goStep(3), 450) }
   const toggleWhere = (name) => setStay((s) => ({ where: s.where.includes(name) ? s.where.filter((n) => n !== name) : [...s.where, name] }))
 
   // the place you're hovering (or the last one you chose) fills the whole screen
@@ -150,11 +154,11 @@ export default function DesignStay() {
   const caption = shownLand ? shownLand.scene : shownSeek ? shownSeek.scene : shownWork ? shownWork.scene : null
 
   const seekingText = seeking.length ? (seeking.length > 2 ? `${seeking.slice(0, 2).join(', ')} +${seeking.length - 2}` : seeking.join(', ')) : null
-  const summary = [seekingText, length, work, where.length ? where.join(', ') : null]
+  const summary = [seekingText, length, work, ...(SHOW_WHERE ? [where.length ? where.join(', ') : null] : [])]
   const placeholders = ['what you seek', 'how long', 'how you spend it', 'where']
 
   return (
-    <section id="stay" ref={sectionRef} className="stay">
+    <section id="stay" ref={sectionRef} className={`stay ${SHOW_WHERE ? "" : "is-short"}`}>
       <div className={`stay-scenes ${shown || shownSeek || shownWork ? 'is-on' : ''}`} aria-hidden="true">
         {near && WORK.map((w) => (
           <div key={w.label} className={`scene ${shownWork === w ? 'is-on' : ''}`} style={{ '--c': w.c }}>
@@ -178,7 +182,7 @@ export default function DesignStay() {
             )}
           </div>
         ))}
-        {near && LANDSCAPES.map((l) => (
+        {near && SHOW_WHERE && LANDSCAPES.map((l) => (
           <div key={l.name} className={`scene ${shown === l.name ? 'is-on' : ''}`} style={{ '--c': l.color }}>
             <img
               src={photoUrl(l.photo, 1600)}
@@ -265,8 +269,8 @@ export default function DesignStay() {
             </div>
           </div>
 
-          {/* 04 — where */}
-          <div className={`stay-panel ${step === WHERE ? 'is-on' : ''}`} aria-hidden={step !== WHERE}>
+          {/* 04 — where (paused, see SHOW_WHERE) */}
+          {SHOW_WHERE && <div className={`stay-panel ${step === WHERE ? 'is-on' : ''}`} aria-hidden={step !== WHERE}>
             <h2 className="stay-q">{STEPS[WHERE].q}</h2>
             <div className="lands" onPointerLeave={() => setHover(null)}>
               {LANDSCAPES.map((l, i) => (
@@ -285,7 +289,7 @@ export default function DesignStay() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
         </div>
 
         <div className={`stay-summary iri-border ${seeking.length || length || work || where.length ? 'has-any' : ''}`}>

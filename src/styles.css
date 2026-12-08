@@ -415,6 +415,7 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 .living .lede { margin-left: auto; margin-right: auto; }
 /* ---------- design your stay ---------- */
 .stay { position: relative; height: 440svh; }
+.stay.is-short { height: 330svh; } /* three steps while "where" is paused */
 .stay-sticky {
   position: sticky; top: 0; height: 100svh;
   display: flex; flex-direction: column;
@@ -535,6 +536,7 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 
 @media (max-width: 760px) {
   .stay { height: 420svh; }
+  .stay.is-short { height: 315svh; }
   .stay-sticky { padding-top: 80px; }
   .stay-dot { width: 34px; height: 34px; font-size: 10px; }
   .stay-panel { gap: 26px; justify-content: center; }
