@@ -418,7 +418,7 @@ export default function CalendarPage() {
       p.studios = [...(p.studios ?? []), st]
       p.place = p.studios.map((x) => x.name).join(' & ')
       p.label = p.studios.map((x) => shortName(x.name)).join(' & ')
-      p.title = `${p.place} · classes${p.count ? ` and ${p.count} gathering${p.count > 1 ? 's' : ''}` : ''}`
+      p.title = `${p.place} · ${p.studios.every((x) => x.note && !x.has) ? 'by reservation' : 'classes'}${p.count ? ` and ${p.count} gathering${p.count > 1 ? 's' : ''}` : ''}`
       by.set(k, p)
     }
     return [...by.values()]
@@ -660,12 +660,13 @@ export default function CalendarPage() {
                 </div>
                 <span className="rt-place-sub">
                   {pin.studios?.length
-                    ? (pin.studios.some((x) => x.has) ? `Studio classes${pin.count ? ` and ${pin.count} gathering${pin.count > 1 ? 's' : ''}` : ''} below` : 'Their class timetable isn’t on Xanadu yet')
+                    ? (pin.studios.some((x) => x.has) ? `Studio classes${pin.count ? ` and ${pin.count} gathering${pin.count > 1 ? 's' : ''}` : ''} below` : (pin.studios.find((x) => x.note)?.note ?? 'Their class timetable isn’t on Xanadu yet'))
                     : (pin.count === 1 ? 'One gathering here, below' : `${pin.count} gatherings here, below`)}
                   {me && <span className="rr-far">{fmtMiles(miles(me, pin.spot))}</span>}
                 </span>
                 <span className="rt-place-links">
                   {[...new Map((pin.studios ?? []).map((x) => [siteOf(x.link)?.href, { ...siteOf(x.link), name: x.name }])).values()].filter((w) => w.href).map((w) => <a key={w.href} href={w.href} target="_blank" rel="noopener" onClick={() => logClick(null, 'link', w.name)}>{w.label} ↗</a>)}
+                  {(pin.studios ?? []).filter((x) => x.contact && contactLink(x.contact)).map((x) => <a key={`c-${x.name}`} href={contactLink(x.contact).href} target="_blank" rel="noopener" onClick={() => logClick(null, 'whatsapp', x.name)}>Message {x.name} ↗</a>)}
                   <a href={`https://www.google.com/maps/dir/?api=1&destination=${pin.spot.lat},${pin.spot.lng}`} target="_blank" rel="noopener" onClick={() => logClick(null, 'directions', pin.place)}>Directions ↗</a>
                   <button type="button" className="rt-place-see" onClick={() => document.querySelector('.rt-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See what’s on ↓</button>
                 </span>

@@ -44,6 +44,8 @@ const VENUES = [
   [/\bwild ?child\b/, { lat: 9.9829, lng: -85.6585 }], // Wild Child Playgarden & Wildschooling
   [/\bnosara retreat center\b/, { lat: 9.9867, lng: -85.6666 }],
   [/\bbodhi tree\b/, { lat: 9.9409, lng: -85.6603 }],
+  [/\bjungle'?s edge\b/, { lat: 9.9392, lng: -85.6620 }], // Jungle's Edge dojo, 200 m south and 200 m west of Bodhi Tree (approximate)
+  [/\bolas verdes\b/, { lat: 9.9381, lng: -85.6646 }], // Olas Verdes Hotel yoga deck, Section J, Guiones
   [/\bcasa pacifico\b/, { lat: 9.9378, lng: -85.6586 }],
   [/\bcasa de las estrellas\b/, { lat: 9.9049, lng: -85.6539 }],
   [/\bnalu\b/, { lat: 9.9471, lng: -85.6665 }],
@@ -93,4 +95,8 @@ export const STUDIOS = [
   { name: 'Nalu Studio', venue: 'Nalu Studio', town: 'Playa Guiones', link: 'https://nalunosara.com/studio' },
   { name: 'Harmony Healing Centre', venue: 'Harmony Healing Centre', town: 'Playa Guiones', link: 'https://harmonynosara.com/healing-centre' },
   { name: 'Nanku', venue: 'Nanku', town: 'Nosara' },
+  { name: "Jungle's Edge", venue: "Jungle's Edge", town: 'Nosara', link: 'https://jungles-edge.com/dojo' },
+  // no fixed timetable: yoga on their deck by reservation only (Dec 8, 2026, olasverdeshotel.com/experience)
+  { name: 'Olas Verdes', venue: 'Olas Verdes Hotel', town: 'Playa Guiones', link: 'https://www.olasverdeshotel.com/experience/', contact: '+506 8460 1111',
+    note: 'Daily yoga on their deck by reservation: message them at least 24 hours ahead (2 people minimum, 1 hour)' },
 ]
