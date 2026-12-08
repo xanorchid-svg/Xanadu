@@ -47,6 +47,7 @@ const VENUES = [
   [/\bjungle'?s edge\b/, { lat: 9.9392, lng: -85.6620 }], // Jungle's Edge dojo, 200 m south and 200 m west of Bodhi Tree (approximate)
   [/\bblack cat\b.*\bguiones\b|\bbcs:? (playa )?guiones\b/, { lat: 9.9464, lng: -85.6693 }], // Black Cat Studio Guiones, 200 m south of the Gilded Iguana (approximate)
   [/\bblack cat\b|\btribu plaza\b/, { lat: 9.9545, lng: -85.6682 }], // Black Cat Studio Pelada, Tribu Plaza at Cinco Esquinas (approximate)
+  [/\besh hotel\b|\bvitalis spa\b/, { lat: 9.9470, lng: -85.6525 }], // Esh Hotel & Spa, Las Huacas, 25 m north of the ICE tower (approximate)
   [/\bolas verdes\b/, { lat: 9.9381, lng: -85.6646 }], // Olas Verdes Hotel yoga deck, Section J, Guiones
   [/\bcasa pacifico\b/, { lat: 9.9378, lng: -85.6586 }],
   [/\bcasa de las estrellas\b/, { lat: 9.9049, lng: -85.6539 }],
@@ -103,6 +104,9 @@ export const STUDIOS = [
     note: 'Reformer Pilates, 6 per class: Strength (3 levels), Jump and Deep Stretch. Open Mon–Fri 7:30 am–5:30 pm, Sat 8:30–11:30 am, Sun 8:30–10:30 am. Drop-in $50 visitors, $40 locals, $30 Ticos (+13% IVA). Book on their site.' },
   { name: 'Black Cat Guiones', venue: 'Black Cat Studio Guiones', town: 'Playa Guiones', link: 'https://www.bcspilates.com/guiones', contact: 'info@bcspilates.com', pinLabel: 'reformer Pilates',
     note: 'Reformer Pilates, 5 per class: Strength levels 1 and 2. Drop-in $50 visitors, $30 Ticos (+13% IVA). New clients start in Level 1. Book on their site.' },
+  // Esh Hotel & Spa: wellness page lists classes but no times (Dec 8, 2026, eshhotel.com/wellness.html)
+  { name: 'Esh Hotel', venue: 'Esh Hotel & Spa', town: 'Playa Guiones', link: 'https://eshhotel.com/wellness.html', contact: '+506 8722 5999', pinLabel: 'yoga, Pilates & more',
+    note: 'Adults-only hotel with daily yoga, Pilates, breathwork, weight training and Brazilian Jiu Jitsu, plus Vitalis Spa (massage, sauna, cold plunge). No public timetable: classes are mainly for guests, so message them to ask about joining as a visitor.' },
   // no fixed timetable: yoga on their deck by reservation only (Dec 8, 2026, olasverdeshotel.com/experience)
   { name: 'Olas Verdes', venue: 'Olas Verdes Hotel', town: 'Playa Guiones', link: 'https://www.olasverdeshotel.com/experience/', contact: '+506 8460 1111', pinLabel: 'yoga by reservation',
     note: 'Daily yoga on their deck by reservation: message them at least 24 hours ahead (2 people minimum, 1 hour)' },
