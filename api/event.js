@@ -8,7 +8,7 @@ import { join } from 'node:path'
 
 const SUPABASE = 'https://gutqzqxybcnnpwfbkjsq.supabase.co'
 const KEY = 'sb_publishable_7jInxBTTLrcqSP_OgCZApA_NlZG8Mpg'
-const SITE = 'https://dreamxanadu.com'
+const SITE = 'https://www.dreamxanadu.com'
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     meta = {
       title: 'Gatherings in Nosara · Xanadu',
       description: 'Classes, circles, ceremonies, dance, breathwork and retreats around Nosara, Costa Rica. Open to everyone, updated every day.',
-      url: `${SITE}/gatherings`, image: `${SITE}/og.jpg`,
+      url: `${SITE}/gatherings`, image: `${SITE}/og-gatherings.jpg`,
     }
   } else if (/^[0-9a-f-]{36}$/i.test(req.query.id ?? '')) {
     try {
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
           title: `${e.title} · ${when || 'Nosara'}`,
           description: [where, e.price_note, (e.description ?? '').slice(0, 160)].filter(Boolean).join(' · '),
           url: `${SITE}/event/${req.query.id}`,
-          image: e.photo_url || `${SITE}/og.jpg`,
+          image: e.photo_url || `${SITE}/og-gatherings.jpg`,
           type: 'article',
         }
       }

@@ -35,7 +35,7 @@ function withMeta(html, m) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(m.ogTitle ?? m.title)}`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(m.description)}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${esc(m.url)}`)
-    .replace(/(<meta property="og:image" content=")[^"]*/, `$1${esc(m.image ?? 'https://dreamxanadu.com/og-home.jpg')}`)
+    .replace(/(<meta property="og:image" content=")[^"]*/, `$1${esc(m.image ?? 'https://www.dreamxanadu.com/og-home.jpg')}`)
     .replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${esc(m.imageAlt ?? m.ogTitle ?? m.title)}`)
 }
 
@@ -51,8 +51,8 @@ writeFileSync(join(dist, 'gatherings.html'), fill(withMeta(shell, {
   title: 'Gatherings · Nosara — Xanadu',
   ogTitle: 'Gatherings in Nosara · Xanadu',
   description: 'Circles, dance, sound, yoga, retreats, family & kids and more around Nosara, Costa Rica, in one place. Updated every day. Join free or apply as a facilitator or container.',
-  url: 'https://dreamxanadu.com/gatherings',
-  image: 'https://dreamxanadu.com/og-gatherings.jpg',
+  url: 'https://www.dreamxanadu.com/gatherings',
+  image: 'https://www.dreamxanadu.com/og-gatherings.jpg',
   imageAlt: 'Gatherings in Nosara on Xanadu',
 }), '/gatherings', gatherings))
 
