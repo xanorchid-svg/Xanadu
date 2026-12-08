@@ -28,7 +28,7 @@ function readParams(today) {
   const types = [...new Set([...fams.flatMap((f) => FAMILIES.find((x) => x.label === f).types), ...list('type').filter((t) => allTypes.includes(t))])]
   const times = list('time').filter((t) => ['Morning', 'Midday', 'Afternoon', 'Evening'].includes(t))
   const v = (p.get('view') ?? '').toLowerCase()
-  return { day, types, times, free: p.get('free') === '1', retreats: p.get('retreats') === '1', view: v === 'map' ? 'Map' : v === 'week' ? 'Week' : 'List', q: (p.get('q') ?? '').slice(0, 60) }
+  return { day, types, times, free: false /* the Free filter is paused for now */, retreats: p.get('retreats') === '1', view: v === 'map' ? 'Map' : v === 'week' ? 'Week' : 'List', q: (p.get('q') ?? '').slice(0, 60) }
 }
 
 /** The quick chips: each one is a family of types, in the words people think in. */
@@ -37,10 +37,11 @@ const CHIPS = [
   { label: 'Heal', family: 'Still & heal' },
   { label: 'Inner work', family: 'Inner work' },
   { label: 'Gather', family: 'Gather' },
-  { label: 'Create', family: 'Create & learn' },
   { label: 'Kids & nature', family: 'Family & nature' },
 ]
 /** Single types up front: one tap shows those gatherings plus every studio's classes, open, for the day picked. */
+/** Dance gets its own chip near the front: ecstatic dance and every other dance in one tap. */
+const DANCE = ['Ecstatic dance', 'Dance & movement']
 const TYPE_CHIPS = [
   { label: 'Yoga', type: 'Yoga' },
   { label: 'Pilates', type: 'Pilates & mobility' },
@@ -86,6 +87,18 @@ function ListFab() {
     return () => window.removeEventListener('scroll', on)
   }, [])
   return <a href="/share" className={`rt-fab ${hidden ? 'is-hidden' : ''}`} aria-label="List your gathering for free">+ List yours</a>
+}
+
+/** Phone-width screens, where every filter folds into one Filters panel. Starts false so the prerendered page matches. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)')
+    const on = () => setNarrow(mq.matches)
+    on(); mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return narrow
 }
 
 /** Marks the filter bar as stuck (soft shadow, firmer glass) once it's pinned under the menu. */
@@ -290,11 +303,12 @@ export default function CalendarPage() {
   const [far, setFar] = useState(0) // 0 = any distance
   const [asking, setAsking] = useState(false)
   const [locMsg, setLocMsg] = useState('')
-  const locate_ = () => {
+  // near: asked from the Near me filter, so start at a nearby distance instead of "any"
+  const locate_ = ({ near = false } = {}) => {
     if (!navigator.geolocation) { setLocMsg('This browser can’t share a location.'); return }
     setLocMsg('Finding you…')
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLocOk('yes'); setMe({ lat: p.coords.latitude, lng: p.coords.longitude }); setLocMsg(''); setAsking(false) },
+      (p) => { setLocOk('yes'); setMe({ lat: p.coords.latitude, lng: p.coords.longitude }); if (near) setFar(5); setLocMsg(''); setAsking(false) },
       () => { setLocMsg('Location is off for this site. You can turn it on in your browser settings.'); setAsking(false) },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
     )
@@ -304,6 +318,7 @@ export default function CalendarPage() {
     setAsking(true)
     setTimeout(() => document.querySelector('.rt-ask')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60)
   }
+  const narrow = useNarrow()
   const [view, setView] = useState(init.view)
   const [q, setQ] = useState(init.q)
   useEffect(() => {
@@ -509,87 +524,147 @@ export default function CalendarPage() {
               </button>
             </div>
 
-            <div className="rt-chips">
-              <Dropdown label="Time" value={!times.length ? 'Any' : times.length === 1 ? times[0] : `${times.length} times`} active={times.length > 0}>
-                {(close) => (
-                  <ul className="dd-list">
-                    <li><button type="button" className={`dd-item ${!times.length ? 'is-on' : ''}`} onClick={() => { setTimes([]); close() }}>Any time</button></li>
-                    {TIMES.map((t) => {
-                      const on = times.includes(t.label)
-                      return (
-                        <li key={t.label}>
-                          <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTimes((cur) => on ? cur.filter((x) => x !== t.label) : [...cur, t.label])}>
-                            <i aria-hidden="true">{on ? '✓' : ''}</i>{t.label}<small className="dd-hint">{t.hint}</small>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </Dropdown>
-              <button type="button" className={`cal-chip ${free ? 'is-on' : ''}`} aria-pressed={free} onClick={() => setFree((f) => !f)}>Free</button>
-              <Dropdown label="Near me" value={!me ? 'Off' : far ? `${far} mi` : 'Any distance'} active={!!me}>
-                {(close) => (
-                  <ul className="dd-list">
-                    {!me && <li><button type="button" className="dd-item" onClick={() => { close(); wantLocation() }}>Use my location</button></li>}
-                    {me && <li><button type="button" className={`dd-item ${!far ? 'is-on' : ''}`} onClick={() => { setFar(0); close() }}>Any distance</button></li>}
-                    {me && FAR.map((m) => (
-                      <li key={m}><button type="button" className={`dd-item ${far === m ? 'is-on' : ''}`} onClick={() => { setFar(m); close() }}>Within {m} mi</button></li>
-                    ))}
-                    {me && <li><button type="button" className="dd-item" onClick={() => { setMe(null); setFar(0); close() }}>Stop using my location</button></li>}
-                  </ul>
-                )}
-              </Dropdown>
-              <button type="button" className={`cal-chip rt-retreat-chip ${retreats ? 'is-on' : ''}`} aria-pressed={retreats} onClick={() => { setRetreats((x) => !x); setPicked(null) }}>Retreats</button>
-              {TYPE_CHIPS.map((c) => {
-                const on = types.includes(c.type)
-                return <button key={c.type} type="button" className={`cal-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => { setTypes((cur) => on ? cur.filter((x) => x !== c.type) : [...cur, c.type]); setPicked(null) }}>{c.label}</button>
-              })}
-              {CHIPS.map((c) => (
-                <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
-              ))}
-              <Dropdown label="More" value={types.length ? `${types.length} picked` : 'Every type'} active={types.length > 0} wide>
-                {(close) => (
-                  <div className="dd-types">
-                    {FAMILIES.map((f) => {
-                      const all = familyOn(f.label)
-                      return (
-                        <div key={f.label} className="dd-fam">
-                          <button type="button" className={`dd-fam-h ${all ? 'is-on' : ''}`} onClick={() => toggleFamily(f.label)}>
-                            {f.label}<span>{all ? 'Clear' : 'All'}</span>
-                          </button>
-                          <ul className="dd-list">
-                            {f.types.map((t) => {
-                              const on = types.includes(t)
-                              return (
-                                <li key={t}>
-                                  <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTypes((cur) => on ? cur.filter((x) => x !== t) : [...cur, t])}>
-                                    <i aria-hidden="true">{on ? '✓' : ''}</i>{t}
-                                  </button>
-                                </li>
-                              )
-                            })}
-                          </ul>
+            {(() => {
+              // the pieces each filter is made of, shared by the laptop row and the phone's single Filters panel
+              const timeList = (close) => (
+                <ul className="dd-list">
+                  <li><button type="button" className={`dd-item ${!times.length ? 'is-on' : ''}`} onClick={() => { setTimes([]); close() }}>Any time</button></li>
+                  {TIMES.map((t) => {
+                    const on = times.includes(t.label)
+                    return (
+                      <li key={t.label}>
+                        <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTimes((cur) => on ? cur.filter((x) => x !== t.label) : [...cur, t.label])}>
+                          <i aria-hidden="true">{on ? '✓' : ''}</i>{t.label}<small className="dd-hint">{t.hint}</small>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )
+              const nearList = (close) => !me ? (
+                <div className="dd-near">
+                  <p>See what’s close to you. Your location is used only on this page and isn’t saved.</p>
+                  <button type="button" className="cal-chip is-on" disabled={locMsg === 'Finding you…'} onClick={() => locate_({ near: true })}>{locMsg === 'Finding you…' ? 'Finding you…' : '◉ Use my location'}</button>
+                  {locMsg && locMsg !== 'Finding you…' && <p className="dd-near-msg" role="status">{locMsg}</p>}
+                </div>
+              ) : (
+                <ul className="dd-list">
+                  <li><button type="button" className={`dd-item ${!far ? 'is-on' : ''}`} onClick={() => { setFar(0); close() }}>Any distance</button></li>
+                  {FAR.map((m) => (
+                    <li key={m}><button type="button" className={`dd-item ${far === m ? 'is-on' : ''}`} onClick={() => { setFar(m); close() }}>Within {m} mi</button></li>
+                  ))}
+                  <li><button type="button" className="dd-item" onClick={() => { setMe(null); setFar(0); close() }}>Stop using my location</button></li>
+                </ul>
+              )
+              const danceOn = DANCE.some((t) => types.includes(t))
+              const quick = (
+                <>
+                  <button type="button" className={`cal-chip ${danceOn ? 'is-on' : ''}`} aria-pressed={danceOn} onClick={() => { setTypes((cur) => danceOn ? cur.filter((x) => !DANCE.includes(x)) : [...new Set([...cur, ...DANCE])]); setPicked(null) }}>Dance</button>
+                  <button type="button" className={`cal-chip rt-retreat-chip ${retreats ? 'is-on' : ''}`} aria-pressed={retreats} onClick={() => { setRetreats((x) => !x); setPicked(null) }}>Retreats</button>
+                  {TYPE_CHIPS.map((c) => {
+                    const on = types.includes(c.type)
+                    return <button key={c.type} type="button" className={`cal-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => { setTypes((cur) => on ? cur.filter((x) => x !== c.type) : [...cur, c.type]); setPicked(null) }}>{c.label}</button>
+                  })}
+                  {CHIPS.map((c) => (
+                    <button key={c.label} type="button" className={`cal-chip ${familyOn(c.family) ? 'is-on' : ''}`} aria-pressed={familyOn(c.family)} onClick={() => toggleFamily(c.family)}>{c.label}</button>
+                  ))}
+                </>
+              )
+              const families = (
+                <div className="dd-types">
+                  {FAMILIES.map((f) => {
+                    const all = familyOn(f.label)
+                    return (
+                      <div key={f.label} className="dd-fam">
+                        <button type="button" className={`dd-fam-h ${all ? 'is-on' : ''}`} onClick={() => toggleFamily(f.label)}>
+                          {f.label}<span>{all ? 'Clear' : 'All'}</span>
+                        </button>
+                        <ul className="dd-list">
+                          {f.types.map((t) => {
+                            const on = types.includes(t)
+                            return (
+                              <li key={t}>
+                                <button type="button" className={`dd-item dd-check ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setTypes((cur) => on ? cur.filter((x) => x !== t) : [...cur, t])}>
+                                  <i aria-hidden="true">{on ? '✓' : ''}</i>{t}
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+              const search = (
+                <button type="button" className={`cal-chip rt-icon ${searching || q ? 'is-on' : ''}`} aria-label="Search" aria-expanded={searching} onClick={() => setSearching((s) => !s)}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+                </button>
+              )
+              const views = (
+                <div className="cal-view rt-views" role="group" aria-label="View">
+                  {['List', 'Week', 'Map'].map((v) => (
+                    <button key={v} type="button" className={`${view === v ? 'is-on' : ''} ${v === 'Week' ? 'rt-week-btn' : ''}`} aria-pressed={view === v} onClick={() => { setView(v); setPicked(null) }}>{v}</button>
+                  ))}
+                </div>
+              )
+              const nearValue = !me ? 'Off' : far ? `${far} mi` : 'Any distance'
+
+              if (narrow) {
+                // phones: every filter in one panel, so nothing hides off the side of the screen
+                const count = types.length + times.length + (retreats ? 1 : 0) + (me ? 1 : 0)
+                const keep = () => {}
+                return (
+                  <div className="rt-chips rt-chips-phone">
+                    <Dropdown label="Filters" value={count ? `${count} on` : 'All'} active={count > 0} wide>
+                      {(close) => (
+                        <div className="ff">
+                          <p className="ff-h">Quick picks</p>
+                          <div className="ff-chips">{quick}</div>
+                          <p className="ff-h">Time</p>
+                          {timeList(keep)}
+                          <p className="ff-h">Near me</p>
+                          {nearList(keep)}
+                          <p className="ff-h">Every type</p>
+                          {families}
+                          <div className="dd-foot">
+                            <button type="button" className="cal-chip" onClick={() => { setTypes([]); setTimes([]); setRetreats(false); setFar(0) }}>Clear all</button>
+                            <button type="button" className="cal-chip is-on" onClick={close}>Show gatherings</button>
+                          </div>
                         </div>
-                      )
-                    })}
-                    <div className="dd-foot">
-                      <button type="button" className="cal-chip" onClick={() => setTypes([])}>Clear all</button>
-                      <button type="button" className="cal-chip is-on" onClick={close}>Done</button>
-                    </div>
+                      )}
+                    </Dropdown>
+                    {search}
+                    {views}
                   </div>
-                )}
-              </Dropdown>
-              <button type="button" className={`cal-chip rt-icon ${searching || q ? 'is-on' : ''}`} aria-label="Search" aria-expanded={searching} onClick={() => setSearching((s) => !s)}>
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
-              </button>
-              <button type="button" className="cal-chip rt-share" onClick={shareView}>{viewCopied ? 'Link copied' : 'Share this view'}</button>
-              <div className="cal-view rt-views" role="group" aria-label="View">
-                {['List', 'Week', 'Map'].map((v) => (
-                  <button key={v} type="button" className={`${view === v ? 'is-on' : ''} ${v === 'Week' ? 'rt-week-btn' : ''}`} aria-pressed={view === v} onClick={() => { setView(v); setPicked(null) }}>{v}</button>
-                ))}
-              </div>
-            </div>
+                )
+              }
+              return (
+                <div className="rt-chips">
+                  <Dropdown label="Time" value={!times.length ? 'Any' : times.length === 1 ? times[0] : `${times.length} times`} active={times.length > 0}>
+                    {timeList}
+                  </Dropdown>
+                  <Dropdown label="Near me" value={nearValue} active={!!me}>
+                    {nearList}
+                  </Dropdown>
+                  {quick}
+                  <Dropdown label="More" value={types.length ? `${types.length} picked` : 'Every type'} active={types.length > 0} wide>
+                    {(close) => (
+                      <>
+                        {families}
+                        <div className="dd-foot">
+                          <button type="button" className="cal-chip" onClick={() => setTypes([])}>Clear all</button>
+                          <button type="button" className="cal-chip is-on" onClick={close}>Done</button>
+                        </div>
+                      </>
+                    )}
+                  </Dropdown>
+                  {search}
+                  <button type="button" className="cal-chip rt-share" onClick={shareView}>{viewCopied ? 'Link copied' : 'Share this view'}</button>
+                  {views}
+                </div>
+              )
+            })()}
 
             {searching && (
               <label className="cal-search rt-search">
@@ -605,7 +680,7 @@ export default function CalendarPage() {
             <p className="rt-ask-h">See how far each gathering is from you</p>
             <p className="rt-ask-b">Xanadu uses your location only on this page, to show distances and what’s near you on the map. It isn’t saved or shared.</p>
             <div className="rt-ask-a">
-              <button type="button" className="cal-chip is-on" onClick={locate_}>Use my location</button>
+              <button type="button" className="cal-chip is-on" onClick={() => locate_()}>Use my location</button>
               <button type="button" className="cal-chip" onClick={() => { setLocOk('no'); setAsking(false) }}>Not now</button>
             </div>
           </div>

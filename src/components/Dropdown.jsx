@@ -7,6 +7,16 @@ import { useEffect, useRef, useState } from 'react'
 export default function Dropdown({ label, value, active = false, children, wide = false }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
+  const [room, setRoom] = useState(null)
+  useEffect(() => {
+    if (!open) return
+    // the panel never runs past the bottom of the screen, so its buttons stay in reach
+    const fit = () => { const r = box.current?.getBoundingClientRect(); if (r) setRoom(Math.max(240, window.innerHeight - r.bottom - 20)) }
+    fit()
+    window.addEventListener('resize', fit)
+    document.body.classList.add('dd-open')
+    return () => { window.removeEventListener('resize', fit); document.body.classList.remove('dd-open') }
+  }, [open])
   useEffect(() => {
     if (!open) return
     const out = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false) }
@@ -24,7 +34,7 @@ export default function Dropdown({ label, value, active = false, children, wide 
         <span className="dd-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div className={`dd-panel ${wide ? 'is-wide' : ''}`} role="dialog" aria-label={label} data-lenis-prevent>
+        <div className={`dd-panel ${wide ? 'is-wide' : ''}`} role="dialog" aria-label={label} data-lenis-prevent style={room ? { maxHeight: room } : undefined}>
           {typeof children === 'function' ? children(close) : children}
         </div>
       )}

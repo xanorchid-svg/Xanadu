@@ -2012,3 +2012,22 @@ html.modal-open { overflow: hidden; }
 .sc-meta { font-size: 12.5px; color: var(--ivory-dim); opacity: .85; }
 .sc-go { font-style: normal; font-size: 13px; font-weight: 600; color: #6FB7BF; margin-top: auto; padding-top: 6px; }
 @media (min-width: 900px) { .sc-row { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Gatherings filters: roomier panels, one Filters panel on phones ---------- */
+.rt-chips { position: relative; }
+.rt-chips .dd-panel { min-width: 270px; }
+.dd-hint { white-space: nowrap; }
+.dd-near { padding: 6px 8px 4px; max-width: 290px; }
+.dd-near p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: var(--ivory-dim); }
+.dd-near .dd-near-msg { margin: 12px 0 0; color: var(--gold-soft); }
+.dd-open .rt-fab { opacity: 0; pointer-events: none; }
+.rt-chips.rt-chips-phone { flex-wrap: nowrap; overflow: visible; gap: 8px; }
+.rt-chips-phone .dd { position: static; flex: 1 1 auto; min-width: 0; }
+.rt-chips-phone .dd-btn { width: 100%; justify-content: space-between; }
+.rt-chips-phone .cal-view { margin-left: 0; flex: none; }
+.rt-chips-phone .dd-panel { left: 0; right: 0; width: auto; }
+.ff-h { margin: 14px 8px 8px; font: 500 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-soft); }
+.ff-h:first-child { margin-top: 4px; }
+.ff-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
+.ff .dd-near { max-width: none; }
+.ff .dd-types { grid-template-columns: 1fr; }
