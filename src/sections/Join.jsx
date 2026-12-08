@@ -5,17 +5,19 @@ import { LINKS } from '../lib/links'
 import { useStay, describeStay } from '../lib/stay'
 import { auth } from '../lib/db'
 import GoogleJoin from '../components/GoogleJoin'
+import AboutYou from '../components/AboutYou'
+import { joinAnswers } from '../lib/seeking'
 import { scrollToTarget } from '../lib/scroll'
 
 export default function Join() {
   const stay = useStay()
-  const [form, setForm] = useState({ name: '', email: '', password: '', seeking: '', trap: '' })
+  const [form, setForm] = useState({ name: '', email: '', password: '', trap: '' })
   const [state, setState] = useState('idle') // idle | sending | check-email | done
   const [error, setError] = useState('')
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const stayText = describeStay(stay)
-  const intention = () => [stayText && `Stay: ${stayText}`, form.seeking.trim()].filter(Boolean).join('\n\n')
+  const intention = () => [stayText && `Stay: ${stayText}`, stay.words.trim(), stay.region.trim() && `Lives in ${stay.region.trim()}`, stay.about.trim() && `About: ${stay.about.trim()}`].filter(Boolean).join('\n\n')
 
   const submit = async (e) => {
     e.preventDefault()
@@ -23,7 +25,7 @@ export default function Join() {
     if (form.trap) { setState('done'); return } // quietly drop bots
     setState('sending'); setError('')
     try {
-      const r = await (await auth()).createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-section' })
+      const r = await (await auth()).createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-section', answers: joinAnswers(stay) })
       setState(r)
     } catch (err) {
       setError(err.message); setState('idle')
@@ -63,6 +65,17 @@ export default function Join() {
           ) : (
             <form onSubmit={submit} className="join-form">
               <input className="hp-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.trap} onChange={set('trap')} />
+              <p className="join-step">A little about you</p>
+              <AboutYou />
+              {(stay.length || stay.work || stay.where.length > 0) ? (
+                <div className="field">
+                  <span>Your stay</span>
+                  <p className="join-stay">{[stay.length, stay.work, ...stay.where].filter(Boolean).map((t) => <em key={t} className="chip is-set">{t}</em>)}</p>
+                </div>
+              ) : (
+                <button type="button" className="join-design" onClick={() => scrollToTarget('#stay')}>Design your stay ↑</button>
+              )}
+              <p className="join-step">Create your account</p>
               <GoogleJoin intention={intention} stay={stay} source="join-section" onError={setError} />
               <label className="field">
                 <span>Your name</span>
@@ -75,20 +88,6 @@ export default function Join() {
               <label className="field">
                 <span>Create a password</span>
                 <input required type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={set('password')} placeholder="At least 8 characters" />
-              </label>
-              <div className="field">
-                <span>Your stay</span>
-                {stayText ? (
-                  <p className="join-stay">
-                    {[...stay.seeking, stay.length, stay.work, ...stay.where].filter(Boolean).map((t) => <em key={t} className="chip is-set">{t}</em>)}
-                  </p>
-                ) : (
-                  <button type="button" className="join-design" onClick={() => scrollToTarget('#stay')}>Design your stay ↑</button>
-                )}
-              </div>
-              <label className="field">
-                <span>What are you seeking? <small>optional</small></span>
-                <textarea rows={3} value={form.seeking} onChange={set('seeking')} placeholder="A feeling, a shift, a remembering…" />
               </label>
               <button type="submit" className="btn btn-pearl join-submit" disabled={state === 'sending'} data-cursor="hover">
                 <span className="btn-label">{state === 'sending' ? 'Sending…' : 'Sign up free'}</span>

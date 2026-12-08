@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 // The stay a visitor designs, shared between "Design your stay" and the waitlist form.
-let state = { seeking: [], length: null, work: null, where: [] }
+// words / region / about: the "A little about you" answers on the sign-up forms (shared by the section and the modal).
+let state = { seeking: [], length: null, work: null, where: [], words: '', region: '', about: '' }
 const subs = new Set()
 
 export const setStay = (patch) => {

@@ -39,13 +39,14 @@ function friendly(msg = '') {
  * Create a Seeker account with email and password, and save their waitlist answers.
  * Returns 'check-email' when Supabase sends a confirmation link first, 'done' when the account is ready.
  */
-export async function createSeeker({ name, email, password, intention, stay, source }) {
+export async function createSeeker({ name, email, password, intention, stay, source, answers }) {
   if (password.length < 8) throw new Error('Please choose a password of at least 8 characters.')
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
     options: {
-      data: { role: 'seeker', full_name: name.trim(), name: name.trim() },
+      // answers ride along in the sign-up and land on their profile (handle_new_user), so the app opens prefilled
+      data: { role: 'seeker', full_name: name.trim(), name: name.trim(), ...(answers ? { xanadu_join: answers } : {}) },
       emailRedirectTo: back('confirmed'),
     },
   })
@@ -57,8 +58,8 @@ export async function createSeeker({ name, email, password, intention, stay, sou
 }
 
 /** Continue with Google: remember their stay, then go to Google and come back here. */
-export async function googleSeeker({ intention, stay, source }) {
-  keep({ intention, stay, source, at: Date.now() })
+export async function googleSeeker({ intention, stay, source, answers }) {
+  keep({ intention, stay, source, answers, at: Date.now() })
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: back('google'), queryParams: { prompt: 'select_account' } },
@@ -88,6 +89,8 @@ export async function finishJoin() {
     const m = user.user_metadata || {}
     const name = m.full_name || m.name || user.email.split('@')[0]
     try { await joinWaitlist({ name, email: user.email, intention: p?.intention, stay: p?.stay, source: p?.source }) } catch { /* still a member */ }
+    // what they told us before leaving for Google; only fills what's still empty on their profile
+    if (p?.answers) { try { await supabase.rpc('seeker_join_answers', { p: p.answers }) } catch { /* the app asks again */ } }
   }
   await supabase.auth.signOut({ scope: 'local' })
   return tag === 'google' ? 'google' : 'confirmed'

@@ -7,6 +7,8 @@ import { useJoinOpen, openJoin, closeJoin } from '../lib/joinModal'
 import { useStay, describeStay } from '../lib/stay'
 import { auth } from '../lib/db'
 import GoogleJoin from './GoogleJoin'
+import AboutYou from './AboutYou'
+import { joinAnswers } from '../lib/seeking'
 import { getLenis } from '../lib/scroll'
 
 const ROLES = [
@@ -26,7 +28,7 @@ const markSeen = () => { try { localStorage.setItem(SEEN, String(Date.now())) } 
 export default function JoinModal({ auto = false }) {
   const open = useJoinOpen()
   const stay = useStay()
-  const [step, setStep] = useState('choose') // choose | seeker | check-email | done
+  const [step, setStep] = useState('choose') // choose | about | seeker | check-email | done
   const [form, setForm] = useState({ name: '', email: '', password: '', trap: '' })
   const [state, setState] = useState('idle')
   const [error, setError] = useState('')
@@ -94,7 +96,10 @@ export default function JoinModal({ auto = false }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const intention = () => { const s = describeStay(stay); return s ? `Stay: ${s}` : null }
+  const intention = () => {
+    const s = describeStay(stay)
+    return [s && `Stay: ${s}`, stay.words.trim(), stay.region.trim() && `Lives in ${stay.region.trim()}`, stay.about.trim() && `About: ${stay.about.trim()}`].filter(Boolean).join('\n\n') || null
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -102,7 +107,7 @@ export default function JoinModal({ auto = false }) {
     if (form.trap) { setStep('done'); return } // quietly drop bots
     setState('sending'); setError('')
     try {
-      const r = await (await auth()).createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-modal' })
+      const r = await (await auth()).createSeeker({ name: form.name, email: form.email, password: form.password, intention: intention(), stay, source: 'join-modal', answers: joinAnswers(stay) })
       setStep(r); setState('idle')
     } catch (err) {
       setError(err.message); setState('idle')
@@ -135,11 +140,21 @@ export default function JoinModal({ auto = false }) {
                 return r.href ? (
                   <a key={r.kind} href={r.href} className="jm-role" style={{ '--i': i, '--c': r.hues[0] }}>{inner}</a>
                 ) : (
-                  <button key={r.kind} className="jm-role" style={{ '--i': i, '--c': r.hues[0] }} onClick={() => setStep('seeker')}>{inner}</button>
+                  <button key={r.kind} className="jm-role" style={{ '--i': i, '--c': r.hues[0] }} onClick={() => setStep('about')}>{inner}</button>
                 )
               })}
             </div>
           </>
+        )}
+
+        {step === 'about' && (
+          <form className="jm-form" onSubmit={(e) => { e.preventDefault(); setStep('seeker') }}>
+            <h2 id="jm-title" className="jm-title">A little about <Shimmer>you</Shimmer></h2>
+            <p className="jm-sub">So Xanadu can bring you the gatherings, places and people that fit. You can change this any time.</p>
+            <AboutYou />
+            <button type="submit" className="btn btn-pearl jm-submit"><span className="btn-label">Continue</span></button>
+            <button type="button" className="jm-back" onClick={() => setStep('choose')}>← Back</button>
+          </form>
         )}
 
         {step === 'seeker' && (
@@ -167,7 +182,7 @@ export default function JoinModal({ auto = false }) {
             {error && <p className="join-error" role="alert">{error}</p>}
             <p className="join-fine">By joining you agree to the <a href={LINKS.terms}>Terms</a> and <a href={LINKS.privacy}>Privacy</a>.</p>
             <p className="join-fine">Already have an account? <a href={LINKS.signin}>Sign in</a></p>
-            <button type="button" className="jm-back" onClick={() => setStep('choose')}>← Back</button>
+            <button type="button" className="jm-back" onClick={() => setStep('about')}>← Back</button>
           </form>
         )}
 
