@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Emblem from '../components/Emblem'
+import Button from '../components/Button'
 import { Shimmer } from '../components/Reveal'
 import { prefersReducedMotion, isTouch } from '../lib/sky'
 import { scrollToTarget } from '../lib/scroll'
@@ -117,6 +118,7 @@ export default function Hero() {
         },
       })
       tl.to(copyRef.current, { opacity: 0, y: -60, filter: 'blur(14px)', duration: 0.18 }, 0)
+        .set(copyRef.current, { pointerEvents: 'none' }, 0.16)
         .to(hintRef.current, { opacity: 0, duration: 0.08 }, 0)
         .to(emblemRef.current, { scale: 18, rotate: 50, ease: 'power3.in', duration: 0.82 }, 0)
         .to(ringsRef.current, { scale: 3.2, opacity: 0, ease: 'power2.in', duration: 0.6 }, 0)
@@ -157,6 +159,9 @@ export default function Hero() {
             <span className="ht-line">Xanadu begins</span>{' '}
             <span className="ht-line">with <Shimmer>you</Shimmer>.</span>
           </h1>
+          <div className="hero-cta">
+            <Button href="/gatherings">See this week’s gatherings →</Button>
+          </div>
         </div>
 
         <div ref={photosRef} className="hero-photos" aria-hidden="true">

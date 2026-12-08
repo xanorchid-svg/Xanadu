@@ -363,6 +363,9 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 .hero-emblem-tilt { width: 100%; height: 100%; transform-style: preserve-3d; }
 /* no filter on the logo layers: while the portal zooms in, browsers drew a filtered layer as a dark box (the halo gives the glow) */
 .hero-copy { position: relative; text-align: center; margin-top: 1svh; padding: 0 20px; }
+/* the gatherings button sits where the Fall in hint would be on shorter screens */
+@media (max-height: 880px), (min-width: 701px) and (max-height: 960px) { .hero-hint { display: none; } }
+.hero-cta { margin-top: clamp(16px, 2.6vh, 28px); opacity: 0; animation: fade-up 1.4s var(--ease) 2.2s forwards; }
 .hero-copy .eyebrow { margin-bottom: 14px; opacity: 0; animation: fade-up 1.4s var(--ease) 1.6s forwards; }
 .hero-title {
   font-family: var(--serif); font-weight: 500;
@@ -372,6 +375,8 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 .is-ready .ht-line { animation: fade-up 1.6s var(--ease) forwards; }
 .is-ready .ht-line:nth-child(1) { animation-delay: 1.9s; }
 .is-ready .ht-line:nth-child(2) { animation-delay: 2.15s; }
+/* on wider screens the title is one line: both halves rise together so it never reads as two lines that join */
+@media (min-width: 701px) { .hero-title { white-space: nowrap; } .is-ready .ht-line:nth-child(2) { animation-delay: 1.9s; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(30px); filter: blur(12px); } to { opacity: 1; transform: none; filter: blur(0); } }
 .hero-iris {
   position: absolute; left: 50%; top: 50%;
@@ -727,7 +732,7 @@ html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
 /* ---------- calm mode ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
-  .emblem.draw-in img, .ht-line, .hero-copy .eyebrow, .hint-in { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .emblem.draw-in img, .ht-line, .hero-copy .eyebrow, .hero-cta, .hint-in { opacity: 1 !important; transform: none !important; filter: none !important; }
   .hero-rings { display: none; }
   .btn-pearl::after { display: none; }
 }
@@ -1576,6 +1581,7 @@ html.modal-open { overflow: hidden; }
 .perk-mark i { position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle, var(--b), transparent 70%); }
 .perk-t { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; line-height: 1.15; margin-bottom: 8px; }
 .perk-d { font-size: 15px; line-height: 1.6; color: var(--ivory-dim); }
+.offer-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 22px; }
 .offer-fine { text-align: center; font-size: 13.5px; color: var(--ivory-dim); margin-top: 18px; }
 @media (max-width: 900px) {
   .offer-grid { grid-template-columns: 1fr; }
