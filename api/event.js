@@ -17,7 +17,7 @@ let shell = ''
 async function indexHtml(host) {
   if (shell) return shell
   try { shell = readFileSync(join(process.cwd(), 'dist', 'app.html'), 'utf8'); return shell } catch { /* not bundled */ }
-  const res = await fetch(`https://${host && /dreamxanadu\.com$/.test(host) ? host : 'dreamxanadu.com'}/app.html`)
+  const res = await fetch(`https://${host && /^(www\.)?dreamxanadu\.com$/i.test(host) ? host : 'dreamxanadu.com'}/app.html`)
   shell = await res.text()
   return shell
 }
