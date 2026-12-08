@@ -133,6 +133,28 @@ export const inFamily = (e, family) => {
 /* ---------- Dates ---------- */
 export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const at = (s) => new Date(s + 'T12:00:00')
+
+// "Now" is always Nosara time (Costa Rica, UTC−6, no daylight saving), wherever the visitor's phone is set.
+const CR_CLOCK = typeof Intl !== 'undefined'
+  ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Costa_Rica', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  : null
+/** Today's date and the minutes since midnight in Costa Rica: { date: '2026-12-08', min: 870 }. */
+export function crNow(d = new Date()) {
+  if (!CR_CLOCK) return { date: iso(d), min: d.getHours() * 60 + d.getMinutes() }
+  const p = Object.fromEntries(CR_CLOCK.formatToParts(d).map((x) => [x.type, x.value]))
+  return { date: `${p.year}-${p.month}-${p.day}`, min: (Number(p.hour) % 24) * 60 + Number(p.minute) }
+}
+export const crToday = () => crNow().date
+/**
+ * Has this event or class already finished today (Costa Rica time)? Uses its end time, or its start plus a usual
+ * length when there's no end time (90 min for gatherings, 60 for classes). Anything with no time never drops off.
+ */
+export function overToday(x, nowMin, usual = 90) {
+  const s = minutes(x.start_time ?? '')
+  if (s >= 24 * 60) return false
+  const e = x.end_time ? minutes(x.end_time) : s + usual
+  return (e >= 24 * 60 || e <= s ? 24 * 60 : e) <= nowMin
+}
 export const addDays = (s, n) => { const d = at(s); d.setDate(d.getDate() + n); return iso(d) }
 export const fmtDay = (s, o = { weekday: 'long', month: 'long', day: 'numeric' }) => at(s).toLocaleDateString('en-US', o)
 /** "6:30 pm" → minutes after midnight (unknown times sort last). */
@@ -228,7 +250,7 @@ const loadLive = () => {
 /** Approved events that haven't ended, soonest first. Pass { kids: true } to include the kids-only ones. */
 export function useEvents({ kids = false } = {}) {
   const shape = (rows) => {
-    const today = iso(new Date())
+    const today = crToday()
     return (rows ?? []).filter((e) => (!e.start_date || (e.end_date || e.start_date) >= today) && (kids || !kidsOnly(e))).sort(sortEvents)
   }
   const [state, setState] = useState(() => {

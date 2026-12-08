@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, KIDS_TYPE, SCHOOLS, kidsOnly, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses } from '../lib/events'
+import { FAMILIES, KIDS_TYPE, SCHOOLS, kidsOnly, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses, crNow, overToday } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 // import LookingFor from '../components/LookingFor' // paused, see below
@@ -289,7 +289,14 @@ function DayBlock({ day, list, classes, title, series, timed, openClasses, me })
 
 export default function CalendarPage() {
   const hydrated = useHydrated()
-  const today = useMemo(() => iso(new Date()), [])
+  // the clock is Nosara's: today and the minute now (refreshed every minute, so finished classes and gatherings drop off)
+  const [clock, setClock] = useState(() => crNow())
+  useEffect(() => {
+    const id = setInterval(() => setClock(crNow()), 60000)
+    return () => clearInterval(id)
+  }, [])
+  const today = clock.date
+  const nowMin = clock.min
   const { events, loading, failed } = useEvents({ kids: true })
   const studioClasses = useStudioClasses()
   // the page's choices live in the address, so a view can be shared ("this weekend · Move")
@@ -350,11 +357,6 @@ export default function CalendarPage() {
   const [pickMonth, setPickMonth] = useState(today)
   const [picked, setPicked] = useState(null)
   const [weekOf, setWeekOf] = useState(today)
-  const [nowMin, setNowMin] = useState(() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() })
-  useEffect(() => {
-    const id = setInterval(() => { const d = new Date(); setNowMin(d.getHours() * 60 + d.getMinutes()) }, 60000)
-    return () => clearInterval(id)
-  }, [])
 
   // the strip: Upcoming, Today, Tomorrow, This weekend, then each date for two weeks
   const strip = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)), [today])
@@ -382,10 +384,10 @@ export default function CalendarPage() {
   }, [events, types, q, free, times, far, me, retreats])
 
   // anything finished earlier today drops off
-  const notOver = (e) => e.start_date !== today || endOf(e) !== today || minutes(e.end_time || e.start_time || '') + (e.end_time ? 0 : 90) > nowMin
+  const notOver = (e) => e.start_date !== today || endOf(e) !== today || !overToday(e, nowMin, 90)
   const shown = useMemo(() => matches.filter((e) => e.start_date && e.start_date <= b && endOf(e) >= a && notOver(e) && (e.start_date >= a || showsAfterStart(e))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [matches, a, b, nowMin])
+    [matches, a, b, nowMin, today])
 
   // gatherings that come back again and again, marked Weekly on each day they happen
   const series = useMemo(() => {
@@ -453,7 +455,9 @@ export default function CalendarPage() {
       .filter((c) => !free || isFree(c))
       .filter((c) => !times.length || times.includes(partOf(c)))
       .filter((c) => { if (!far || !me) return true; const s = locate(c.venue ?? '', c.town ?? ''); return s && miles(me, s) <= far })
-  }, [studioClasses, types, q, a, b, today, free, times, far, me])
+      // today's classes that have already finished (Costa Rica time) drop off
+      .filter((c) => c.date !== today || !overToday(c, nowMin, 60))
+  }, [studioClasses, types, q, a, b, today, nowMin, free, times, far, me])
 
   // the days to list, each with its gatherings (regulars too, marked Weekly)
   const days = useMemo(() => {

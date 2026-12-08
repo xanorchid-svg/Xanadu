@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import Emblem from '../components/Emblem'
 import { Shimmer } from '../components/Reveal'
 import { rpc } from '../lib/db'
-import { CATEGORIES, iso } from '../lib/events'
+import { CATEGORIES, iso, crToday } from '../lib/events'
 import { LINKS } from '../lib/links'
 
 const ROLES = [
@@ -24,7 +24,7 @@ export default function ShareRitualPage() {
   const [state, setState] = useState('idle') // idle | sending | done
   const [error, setError] = useState('')
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
-  const today = iso(new Date())
+  const today = crToday()
 
   const submit = async (e) => {
     e.preventDefault()

@@ -4,7 +4,7 @@ import { onScrollFrame } from '../lib/scroll'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import { LINKS } from '../lib/links'
-import { iso, minutes, showsAfterStart, useEvents } from '../lib/events'
+import { crNow, overToday, showsAfterStart, useEvents } from '../lib/events'
 import EventCard from '../components/EventCard'
 
 /** What anyone can open today, no account needed. */
@@ -35,11 +35,9 @@ const DOORS = [
 export function OpenToAll() {
   const { events, loading } = useEvents()
   // the next ones to start come first; series already under way only fill the gaps
-  const today = iso(new Date())
-  const now = new Date()
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const { date: today, min: nowMin } = crNow() // Nosara time
   // anything later today still counts; what has already finished today doesn't
-  const notOver = (e) => e.start_date > today || minutes(e.end_time || e.start_time || '') > nowMin
+  const notOver = (e) => e.start_date > today || !overToday(e, nowMin, 90)
   const starting = events.filter((e) => e.start_date && e.start_date >= today && notOver(e))
   const next = [...starting, ...events.filter((e) => !starting.includes(e) && e.start_date !== today && showsAfterStart(e))].slice(0, 4)
   return (
