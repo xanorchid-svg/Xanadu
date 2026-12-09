@@ -112,6 +112,13 @@ export function categoriesIn(text) {
 
 const cache = new WeakMap()
 /** The types an event belongs to: its tags, plus what its title and description say. */
+/** What a gathering is, for its label: "Yoga · Meditation". "Community gatherings" only when nothing more specific fits (Xan, Dec 9, 2026). */
+export function kindsOf(e, n = 2) {
+  const all = [...categoriesOf(e)]
+  const specific = all.filter((l) => l !== 'Community gatherings')
+  return (specific.length ? specific : all).slice(0, n).join(' · ')
+}
+
 export function categoriesOf(e) {
   const hit = cache.get(e)
   if (hit) return hit
