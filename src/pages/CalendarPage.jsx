@@ -4,7 +4,7 @@ import Button from '../components/Button'
 import { Reveal, Rise, Shimmer } from '../components/Reveal'
 import { openJoin } from '../lib/joinModal'
 import Dropdown from '../components/Dropdown'
-import { FAMILIES, KIDS_TYPE, SCHOOLS, kidsOnly, addDays, at, categoriesOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses, crNow, overToday } from '../lib/events'
+import { FAMILIES, KIDS_TYPE, SCHOOLS, kidsOnly, addDays, at, categoriesOf, kindsOf, joinMidway, logClick, thumb, showsAfterStart, classesBetween, contactLink, fmtDay, iso, minutes, useEvents, useStudioClasses, crNow, overToday } from '../lib/events'
 import { STUDIOS, locate, miles, spotKey, spotOf } from '../lib/places'
 import EventCard from '../components/EventCard'
 // import LookingFor from '../components/LookingFor' // paused, see below
@@ -214,6 +214,7 @@ function EventRow({ e, day, weekly, me }) {
         <span className="rr-title">{e.title}</span>
         <span className="rr-where">{[e.venue, e.town].filter(Boolean).join(' · ')}</span>
         <span className="rr-meta">
+          {kindsOf(e) && <span className="rr-kind">{kindsOf(e)}</span>}
           {e.price_note && <span>{e.price_note}</span>}
           {spot && <span className="rr-far">{spot.exact ? '' : '~'}{fmtMiles(miles(me, spot))}</span>}
           {weekly && <em className="rr-badge">Weekly</em>}

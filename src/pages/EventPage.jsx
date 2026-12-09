@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import Shell from '../components/Shell'
 import Button from '../components/Button'
 import { openJoin } from '../lib/joinModal'
-import { categoriesOf, contactLink, downloadIcs, googleCalendarUrl, logClick, safeLink, thumb, timeRange, useEvent, whenText } from '../lib/events'
+import { categoriesOf, kindsOf, contactLink, downloadIcs, googleCalendarUrl, logClick, safeLink, thumb, timeRange, useEvent, whenText } from '../lib/events'
 import { CalendarJoin } from './CalendarPage'
 import { spotKey, spotOf } from '../lib/places'
 
@@ -61,7 +61,7 @@ export default function EventPage({ id }) {
           <div className="ev-grid">
             {e.photo_url && <div className="ev-poster"><img src={thumb(e.photo_url, 1000)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt={`Poster for ${e.title}`} /></div>}
             <div className="ev-info">
-              <p className="eyebrow">{verified ? 'From a verified host ✦' : 'Gathering · not verified by Xanadu'}</p>
+              <p className="eyebrow">{[kindsOf(e) || 'Gathering', verified ? 'Verified host ✦' : ''].filter(Boolean).join(' · ')}</p>
               <h1 className="ev-title">{e.title}</h1>
               <dl className="ev-facts">
                 <div><dt>When</dt><dd>{whenText(e)}{timeRange(e) && <><br />{timeRange(e)}</>}</dd></div>
@@ -101,9 +101,10 @@ export default function EventPage({ id }) {
               <p className="ev-note">Saving, reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>
               <p className="ev-note">Something wrong with this listing? <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Listing: ${e.title}`)}`}>Tell us</a> and we’ll fix it.</p>
               {!verified && (
-                <p className="ev-claim iri-border">
-                  <span>Is this yours?</span> <a href="/apply/facilitator">Apply free to claim it</a> and manage it on Xanadu, or <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Please remove: ${e.title}`)}`}>ask us to take it down</a>.
-                </p>
+                <div className="ev-claim iri-border">
+                  <a className="ev-claim-btn" href={`https://app.dreamxanadu.com/event/${e.id}`}>This is my event</a>
+                  <p>Claim it to get it verified, see who’s going and collect reviews. Free for Facilitators and spaces. Or <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Please remove: ${e.title}`)}`}>ask us to take it down</a>.</p>
+                </div>
               )}
             </div>
           </div>
