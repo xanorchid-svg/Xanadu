@@ -1787,6 +1787,8 @@ html.modal-open { overflow: hidden; }
 .rt-sess-host a, .ev-claim a { color: var(--gold-soft); border-bottom: 1px solid rgba(210, 180, 136, .4); }
 .ev-claim { margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-size: 14px; color: var(--ivory-dim); line-height: 1.6; }
 .ev-claim span { color: var(--ivory); }
+.ev-claim p { margin: 10px 0 0; }
+.ev-claim a.ev-claim-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #E6CDA6; color: #101B2C; font-weight: 700; font-size: 15px; text-decoration: none; }
 @media (max-width: 760px) { .rt-sess-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 460px) { .rt-sess-grid { grid-template-columns: 1fr; } }
 .rt-chips .dd { flex-shrink: 0; }

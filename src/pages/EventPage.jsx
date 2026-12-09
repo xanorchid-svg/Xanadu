@@ -101,9 +101,10 @@ export default function EventPage({ id }) {
               <p className="ev-note">Saving, reviews, “I’m going” and who’s going are for members, and signing up is free. Booking and payment happen with the host.</p>
               <p className="ev-note">Something wrong with this listing? <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Listing: ${e.title}`)}`}>Tell us</a> and we’ll fix it.</p>
               {!verified && (
-                <p className="ev-claim iri-border">
-                  <span>Is this yours?</span> <a href="/apply/facilitator">Apply free to claim it</a> and manage it on Xanadu, or <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Please remove: ${e.title}`)}`}>ask us to take it down</a>.
-                </p>
+                <div className="ev-claim iri-border">
+                  <a className="ev-claim-btn" href={`https://app.dreamxanadu.com/event/${e.id}`}>This is my event</a>
+                  <p>Claim it to get it verified, see who’s going and collect reviews. Free for Facilitators and spaces. Or <a href={`mailto:networkxanadu@gmail.com?subject=${encodeURIComponent(`Please remove: ${e.title}`)}`}>ask us to take it down</a>.</p>
+                </div>
               )}
             </div>
           </div>
