@@ -61,7 +61,7 @@ export default function EventPage({ id }) {
           <div className="ev-grid">
             {e.photo_url && <div className="ev-poster"><img src={thumb(e.photo_url, 1000)} onError={(ev) => { if (ev.currentTarget.src !== e.photo_url) ev.currentTarget.src = e.photo_url }} alt={`Poster for ${e.title}`} /></div>}
             <div className="ev-info">
-              <p className="eyebrow">{verified ? 'From a verified host ✦' : 'Shared by the community · not verified'}</p>
+              <p className="eyebrow">{verified ? 'From a verified host ✦' : 'Gathering · not verified by Xanadu'}</p>
               <h1 className="ev-title">{e.title}</h1>
               <dl className="ev-facts">
                 <div><dt>When</dt><dd>{whenText(e)}{timeRange(e) && <><br />{timeRange(e)}</>}</dd></div>
