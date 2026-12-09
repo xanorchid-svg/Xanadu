@@ -1564,14 +1564,7 @@ html.modal-open { overflow: hidden; }
 .closer-eyebrow { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .offer-members { --closer: 1 !important; } }
 .offer-k { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft, #D2B488); margin-bottom: 18px; }
-.offer-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); margin-top: clamp(40px, 7vh, 72px); align-items: start; }
-.offer-list ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
-.offer-list li { display: grid; gap: 4px; padding-left: 22px; position: relative; }
-.offer-list li::before { content: '✦'; position: absolute; left: 0; top: 2px; font-size: 12px; color: var(--iri-gold, #E8BF8A); }
-.offer-list b { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.2; }
-.offer-list span { font-size: 15px; line-height: 1.6; color: var(--ivory-dim); }
 .offer-events { display: grid; gap: 12px; }
-.offer-all { margin-top: 22px; }
 .offer-skel { display: grid; gap: 12px; }
 .offer-skel i { display: block; height: 140px; border-radius: 20px; background: rgba(246, 241, 232, .05); animation: offer-pulse 1.6s ease-in-out infinite; }
 @keyframes offer-pulse { 50% { opacity: .5; } }
@@ -1582,9 +1575,16 @@ html.modal-open { overflow: hidden; }
 .perk-t { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; line-height: 1.15; margin-bottom: 8px; }
 .perk-d { font-size: 15px; line-height: 1.6; color: var(--ivory-dim); }
 .offer-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 22px; }
+/* "No account needed": a short teaser, the next three gatherings and a way into the full calendar */
+#open.offer-open { padding: clamp(56px, 9vh, 96px) 0 clamp(24px, 4vh, 44px); }
+.offer-open .offer-now { max-width: 640px; margin: clamp(28px, 5vh, 44px) auto 0; }
+.offer-open .offer-cta { justify-content: center; margin-top: clamp(22px, 3.5vh, 32px); }
+@media (min-width: 1100px) {
+  .offer-open .offer-now { max-width: none; }
+  .offer-open .offer-events, .offer-open .offer-skel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .offer-fine { text-align: center; font-size: 13.5px; color: var(--ivory-dim); margin-top: 18px; }
 @media (max-width: 900px) {
-  .offer-grid { grid-template-columns: 1fr; }
   .perk-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {

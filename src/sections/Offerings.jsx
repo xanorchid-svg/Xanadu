@@ -7,13 +7,6 @@ import { LINKS } from '../lib/links'
 import { crNow, overToday, showsAfterStart, useEvents } from '../lib/events'
 import EventCard from '../components/EventCard'
 
-/** What anyone can open today, no account needed. */
-const OPEN = [
-  { t: 'The Gatherings calendar', d: 'Classes, circles, ceremonies and retreats around Nosara, on one map.' },
-  { t: 'Every detail', d: 'When, where, the price and how to reach the host.' },
-  { t: 'Studio classes', d: 'Daily yoga, Pilates and movement schedules.' },
-]
-
 /** What a free account opens. */
 const MEMBER = [
   { t: 'See who’s going', d: 'Say you’re going and see who else is.', c: ['#E09AC4', '#B58BE0'] },
@@ -39,40 +32,29 @@ export function OpenToAll() {
   // anything later today still counts; what has already finished today doesn't
   const notOver = (e) => e.start_date > today || !overToday(e, nowMin, 90)
   const starting = events.filter((e) => e.start_date && e.start_date >= today && notOver(e))
-  const next = [...starting, ...events.filter((e) => !starting.includes(e) && e.start_date !== today && showsAfterStart(e))].slice(0, 4)
+  const next = [...starting, ...events.filter((e) => !starting.includes(e) && e.start_date !== today && showsAfterStart(e))].slice(0, 3)
   return (
-    <section id="open" className="offer">
+    <section id="open" className="offer offer-open">
       <div className="wrap">
-        <p className="eyebrow center">Open to everyone · Now in Nosara, Costa Rica</p>
-        <Reveal className="display center">No account <Shimmer>needed</Shimmer>.</Reveal>
+        <p className="eyebrow center">Open to everyone · Now in Nosara, Costa Rica</p>
+        <Reveal className="display small center">No account <Shimmer>needed</Shimmer>.</Reveal>
         <Rise as="p" className="body center narrow">
-          Everything happening around Nosara, in one calendar. Free to browse, no sign-up.
+          Everything happening around Nosara, in one calendar. Free to browse, no&nbsp;sign-up.
         </Rise>
 
-        <div className="offer-grid">
-          <Rise className="offer-list">
-            <p className="offer-k">Free for everyone</p>
-            <ul>
-              {OPEN.map((o) => (
-                <li key={o.t}><b>{o.t}</b><span>{o.d}</span></li>
-              ))}
-            </ul>
-          </Rise>
-          <Rise className="offer-now" delay={0.1}>
-            <p className="offer-k">Coming up</p>
-            {loading ? (
-              <div className="offer-skel" aria-hidden="true"><i /><i /><i /></div>
-            ) : next.length ? (
-              <div className="offer-events">{next.map((e) => <EventCard key={e.id} e={e} showDate />)}</div>
-            ) : (
-              <p className="body">New gatherings are added every week.</p>
-            )}
-            <div className="offer-cta">
-              <Button href="/gatherings">See all gatherings →</Button>
-              <a href="/share" className="deep-link" data-cursor="hover"><span>List your gathering free</span><i>→</i></a>
-            </div>
-          </Rise>
-        </div>
+        <Rise className="offer-now" delay={0.1}>
+          {loading ? (
+            <div className="offer-skel" aria-hidden="true"><i /><i /><i /></div>
+          ) : next.length ? (
+            <div className="offer-events">{next.map((e) => <EventCard key={e.id} e={e} showDate />)}</div>
+          ) : (
+            <p className="body center">New gatherings are added every week.</p>
+          )}
+          <div className="offer-cta">
+            <Button href="/gatherings">See more gatherings →</Button>
+            <a href="/share" className="deep-link" data-cursor="hover"><span>List your gathering free</span><i>→</i></a>
+          </div>
+        </Rise>
       </div>
     </section>
   )
