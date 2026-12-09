@@ -35,7 +35,7 @@ export function Privacy() {
       </ul>
       <h2>How we use it</h2>
       <ul>
-        <li>To run your account, keep your place on the waitlist and tell you when Xanadu opens.</li>
+        <li>To run your account and tell you about what’s new on Xanadu.</li>
         <li>To review Container and Facilitator applications. AI may help, but a person makes every decision.</li>
         <li>To match Seekers with spaces and experiences. An AI model reads what you write about what you're seeking and finds the best fits. Your words are not sold or used to advertise to you.</li>
         <li>To keep Xanadu safe, including acting on reports and blocks.</li>

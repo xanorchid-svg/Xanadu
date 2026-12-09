@@ -1,5 +1,5 @@
 // Saves a Seeker to the waitlist in the Xanadu app's database (Supabase project "xanadu app"), through join_waitlist.
-// Same database as app.dreamxanadu.com and the team console, so every sign-up shows in Console → Waitlist.
+// Same database as app.dreamxanadu.com and the team console; Seekers are members, and these answers show on their Console → Members profile.
 // The publishable key is public by design: the public can only call that function, nobody can read the list from the site.
 // The same email signing up again updates their existing row instead of adding a duplicate.
 const RPC = 'https://auth.dreamxanadu.com/rest/v1/rpc/join_waitlist'

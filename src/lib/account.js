@@ -1,6 +1,6 @@
 // Seeker accounts made on dreamxanadu.com are real Xanadu accounts: the same Supabase project ("xanadu app"),
 // the same sign-up as app.dreamxanadu.com and the iPhone app. One login works everywhere, the person shows in
-// the team console (Members and Waitlist), and the app's welcome email and inbox messages go out as usual.
+// the team console (Members), and the app's welcome email and inbox messages go out as usual.
 // Each sign-up is also saved to the waitlist (join_waitlist) with the stay they designed, so the console keeps it.
 import { createClient } from '@supabase/supabase-js'
 import { joinWaitlist } from './waitlist'
@@ -51,7 +51,7 @@ export async function createSeeker({ name, email, password, intention, stay, sou
     },
   })
   if (error) throw new Error(friendly(error.message))
-  // the waitlist row carries the stay they designed into Console → Waitlist; the account is already made, so a hiccup here isn't fatal
+  // the waitlist row carries the stay they designed onto their Console → Members profile; the account is already made, so a hiccup here isn't fatal
   try { await joinWaitlist({ name, email, intention, stay, source }) } catch { /* the account still shows under Members */ }
   if (data.session) await supabase.auth.signOut({ scope: 'local' })
   return data.session ? 'done' : 'check-email'

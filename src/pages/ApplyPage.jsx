@@ -305,7 +305,7 @@ export default function ApplyPage({ role }) {
                   </>
                 ) : (
                   <>
-                    <p className="apply-sub">Start by creating your Xanadu account. You’ll use it when Xanadu opens.</p>
+                    <p className="apply-sub">Start by creating your Xanadu account. You’ll use it to sign in to Xanadu.</p>
                     <button type="button" className="btn-google" onClick={google} disabled={busy} data-cursor="hover">
                       <GoogleMark />
                       <span>{busy ? 'One moment…' : 'Continue with Google'}</span>
