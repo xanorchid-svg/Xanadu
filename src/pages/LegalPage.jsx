@@ -31,7 +31,7 @@ export function Privacy() {
         <li><b>What you share when you join or apply:</b> your name, the stay you designed, and for Containers and Facilitators, your space or practice details, trainings, references, phone number and where you heard about us.</li>
         <li><b>Profile details you add</b> later in the app: photo, region, practices, what you're seeking and offerings.</li>
         <li><b>Messages</b> you send to other members or to the Xanadu team.</li>
-        <li><b>Approximate location</b>, only if you join Community in the app. It's rounded to about 1 km on your phone before it's sent, and other members only see a distance in miles, never your location.</li>
+        <li><b>Your location</b>, only if you tap Use my location or Near me. It's used on your device to show what's close by on the map and calendar. It isn't saved by Xanadu and is never shown to other members.</li>
       </ul>
       <h2>How we use it</h2>
       <ul>
