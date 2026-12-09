@@ -870,7 +870,7 @@ export function CalendarJoin() {
     <section className="cal-join">
       <Reveal as="h2" className="display center">See who’s <Shimmer>going</Shimmer>.</Reveal>
       <Rise as="p" className="lede center deep-lede" delay={0.15}>
-        Signing up is free. Join Xanadu to read reviews, say you’re going, see who else is, message the community and find sessions like bodywork and guidance.
+        Signing up is free. Join Xanadu to read reviews, say you’re going, see who else is and find sessions like bodywork and guidance.
       </Rise>
       <Rise className="closing-actions" delay={0.25}>
         <Button onClick={openJoin} aria-haspopup="dialog">Join Xanadu free</Button>

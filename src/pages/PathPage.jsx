@@ -20,7 +20,7 @@ export default function PathPage() {
         <p>We hold the network, so you don't have to navigate it.</p>
       </Step>
       <Step n="03" title="Arrive as a known person">
-        <p>You don't arrive as a booking number. You can meet the community before you land, and the people of the place know who is coming. You arrive into a prepared space. The work begins before you arrive.</p>
+        <p>You don't arrive as a booking number. The people of the place know who is coming. You arrive into a prepared space. The work begins before you arrive.</p>
       </Step>
       <Step n="04" title="The network grows">
         <p>Every seeker who is well matched deepens the trust of every space and guide who receives them. Every space that holds someone well builds the reputation of the whole.</p>

@@ -129,7 +129,7 @@ const FEATURES = [
   { key: 'stay', title: 'Design your stay', text: 'How long, how you spend your days and where you feel most alive.', Demo: DemoStay },
   { key: 'match', title: 'Matched to you', text: 'Places, guides and offerings that fit your stay, from the people we have already met.', Demo: DemoMatch },
   { key: 'discover', title: 'Discover', text: 'Retreats, trainings, drop-ins and volunteer exchanges, all reviewed before they appear.', Demo: DemoDiscover },
-  { key: 'community', title: 'Community', text: 'Meet the people of a place before you arrive, and stay connected after.', Demo: DemoCommunity },
+  // Community paused (Dec 8, 2026): { key: 'community', title: 'Community', text: 'Meet the people of a place before you arrive, and stay connected after.', Demo: DemoCommunity },
   { key: 'host', title: 'For hosts and guides', text: 'Apply, share your space or your work, and welcome the people looking for it.', Demo: DemoHost },
 ]
 

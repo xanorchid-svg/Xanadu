@@ -10,7 +10,6 @@ import EventCard from '../components/EventCard'
 /** What a free account opens. */
 const MEMBER = [
   { t: 'See who’s going', d: 'Say you’re going and see who else is.', c: ['#E09AC4', '#B58BE0'] },
-  { t: 'Chat with the community', d: 'Meet people before you arrive.', c: ['#6FB7BF', '#8F9BE6'] },
   { t: 'One-on-one sessions', d: 'Bodywork, healing and coaching with reviewed guides. Opening soon.', c: ['#9DBB7A', '#6FB7BF'] },
   { t: 'Reviews', d: 'Read what people really thought, and share your own.', c: ['#E8BF8A', '#E09AC4'] },
   { t: 'Matched to you', d: 'Spaces, guides and gatherings that fit your stay.', c: ['#B58BE0', '#E8BF8A'] },
