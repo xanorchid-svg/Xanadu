@@ -167,17 +167,53 @@ export async function readWebsite(kind, url) {
   return data
 }
 
-/** Send the application, keep the photos they chose (Containers), then sign out on this device. */
-export async function sendApplication(role, app, photos = []) {
+/** A photo file, shrunk to at most 1200px and turned into a JPEG data URL (small enough to keep in the draft). */
+export function readPhoto(file, max = 1200) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale)
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.82))
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file could not be read as a photo.')) }
+    img.src = url
+  })
+}
+
+async function uploadPhoto(userId, dataUrl) {
+  const blob = await (await fetch(dataUrl)).blob()
+  const path = `${userId}/${crypto.randomUUID()}.jpg`
+  const { error } = await supabase.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
+  if (error) throw new Error('A photo could not be uploaded. Please try again.')
+  return supabase.storage.from('photos').getPublicUrl(path).data.publicUrl
+}
+
+/**
+ * Send the application, keep the photos (their own photo; for Containers, photos of the space), then sign out on this device.
+ * Everyone applying includes a photo (Xan, Dec 9, 2026).
+ */
+export async function sendApplication(role, app, photos = [], { photo = '', ownPhotos = [] } = {}) {
   const { data } = await supabase.auth.getSession()
   if (!data.session) { const e = new Error('Please sign in again to send your application.'); e.code = 'signed-out'; throw e }
   const { error } = await supabase.rpc('submit_application', { p_role: role, p_app: { ...app, agreed: true } })
   if (error) throw new Error(error.message || friendly(''))
+  const uid = data.session.user.id
+  let mine = []
+  try {
+    if (photo) { const url = await uploadPhoto(uid, photo); await supabase.from('profiles').update({ photo_url: url }).eq('id', uid) }
+    mine = await Promise.all(ownPhotos.map((p) => uploadPhoto(uid, p)))
+    if (role === 'container' && mine.length && !photos.length) await supabase.from('spaces').update({ photos: mine }).eq('owner_id', uid)
+  } catch { /* the application is in; the app asks for a photo when they sign in */ }
   if (role === 'container' && photos.length) {
     // their application exists now, so the photos can be copied into their own folder and added to their space
     try {
       const { data: copied } = await supabase.functions.invoke('import-listing', { body: { action: 'photos', urls: photos } })
-      if (copied?.photos?.length) await supabase.from('spaces').update({ photos: copied.photos }).eq('owner_id', data.session.user.id)
+      if (copied?.photos?.length || mine.length) await supabase.from('spaces').update({ photos: [...mine, ...(copied?.photos ?? [])] }).eq('owner_id', uid)
     } catch { /* the application is in; photos can be added later */ }
   }
   await applicantSignOut()
