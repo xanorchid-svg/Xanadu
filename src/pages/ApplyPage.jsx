@@ -5,7 +5,7 @@ import { Shimmer } from '../components/Reveal'
 import { LINKS } from '../lib/links'
 import {
   applicantEmail, applicantGoogle, applicantSignIn, applicantSignOut, currentApplicant,
-  finishApplicantReturn, readWebsite, sendApplication,
+  finishApplicantReturn, readPhoto, readWebsite, sendApplication,
 } from '../lib/account'
 import { getLenis } from '../lib/scroll'
 
@@ -42,7 +42,7 @@ const EMPTY = {
   space_about: '', about: '', practices: [], lifestyle: [], volunteer_exchange: false, volunteer_details: '',
   sleeps: '', mats: '', rooms: '', kitchen: '', getting_here: '', links: '', instagram: '', offering: '', holds: [], hold_sessions: '', hold_classes: '', hold_retreats: '', contact_email: '', languages: '',
   trainings: [{ title: '', school: '', year: '' }], references: [{ name: '', contact: '' }], insurance: '', proof: '', agreed: false,
-  photos_found: [], photos: [],
+  photos_found: [], photos: [], photo: '', own_photos: [],
 }
 
 // answers are kept on this device while they apply (survives a confirmation email or a closed tab)
@@ -68,6 +68,48 @@ function Field({ label, optional, children }) {
       <span>{label}{optional && <small>optional</small>}</span>
       {children}
     </label>
+  )
+}
+
+/** One photo (theirs): required for everyone applying. */
+function PhotoField({ label, value, onChange }) {
+  const [err, setErr] = useState('')
+  const pick = async (e) => {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    try { setErr(''); onChange(await readPhoto(file, 800)) } catch (x) { setErr(x.message) }
+  }
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <label className="apply-avatar">
+        {value ? <img src={value} alt="" /> : <em>Add a photo</em>}
+        <input type="file" accept="image/*" onChange={pick} hidden />
+      </label>
+      {err && <p className="apply-sub" role="alert">{err}</p>}
+    </div>
+  )
+}
+
+/** Photos of the space they upload themselves (on top of any picked from their website). */
+function SpacePhotos({ value, onChange, picked }) {
+  const [err, setErr] = useState('')
+  const pick = async (e) => {
+    const files = [...(e.target.files || [])].slice(0, 6 - value.length); e.target.value = ''
+    try { setErr(''); onChange([...value, ...(await Promise.all(files.map((f) => readPhoto(f))))]) } catch (x) { setErr(x.message) }
+  }
+  return (
+    <Group label={picked ? 'More photos of your space' : 'Photos of your space'} sub={picked ? 'Optional. Add your own if you like.' : 'Add at least one.'}>
+      <div className="apply-photos">
+        {value.map((p, i) => (
+          <button type="button" key={i} className="apply-photo is-on" aria-label="Remove this photo" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+            <img src={p} alt="" /><i aria-hidden="true">×</i>
+          </button>
+        ))}
+        {value.length < 6 && <label className="apply-photo apply-photo-add"><em>+ Add</em><input type="file" accept="image/*" multiple onChange={pick} hidden /></label>}
+      </div>
+      {err && <p className="apply-sub" role="alert">{err}</p>}
+    </Group>
   )
 }
 
@@ -158,13 +200,16 @@ export default function ApplyPage({ role }) {
     if (role === 'container') {
       if (n === 1 && (!t(f.name) || !t(f.space_name) || !t(f.country) || !t(f.town))) return 'Please add your name, your space’s name, country and town.'
       if (n === 1 && !f.heard) return 'Please tell us where you heard about Xanadu.'
+      if (n === 1 && !f.photo) return 'Please add a photo of you or your space’s logo.'
       if (n === 2 && !t(f.space_about)) return 'Please describe your space in a few sentences.'
+      if (n === 3 && !f.photos.length && !f.own_photos.length) return 'Please add at least one photo of your space.'
       if (n === 4 && !t(f.proof)) return 'Please share reviews or referrals so we can welcome you.'
     } else {
       if (n === 1 && (!t(f.name) || !t(f.town))) return 'Please add your name and where you’re based.'
       if (n === 1 && !t(f.phone)) return 'Please add your phone or WhatsApp so we can reach you.'
       if (n === 1 && !t(f.contact_email || who?.email || '')) return 'Please add your email.'
       if (n === 1 && !f.heard) return 'Please tell us where you heard about Xanadu.'
+      if (n === 1 && !f.photo) return 'Please add a photo of you.'
       if (n === 2 && !f.holds.length) return 'Please choose what you hold: one-on-one sessions, classes or retreats.'
       if (n === 2 && HOLDS.some((h) => f.holds.includes(h.key) && !t(f[h.field]))) return 'Please tell us what you offer for each one you chose.'
       if (n === 2 && (!f.practices.length || !t(f.about))) return 'Please choose your practices and write a few words about your work.'
@@ -235,7 +280,7 @@ export default function ApplyPage({ role }) {
     for (let n = 0; n <= 4; n++) { const m = check(n); if (m) { setError(m); setStep(n); return } }
     setBusy(true); setError('')
     try {
-      await sendApplication(role, app(), role === 'container' ? f.photos : [])
+      await sendApplication(role, app(), role === 'container' ? f.photos : [], { photo: f.photo, ownPhotos: role === 'container' ? f.own_photos : [] })
       clearDraft(role); setDone(true)
     } catch (e) {
       if (e.code === 'signed-out') { setWho(null); setStep(0) }
@@ -337,6 +382,7 @@ export default function ApplyPage({ role }) {
                     </div>
                     <Field label="Town"><input value={f.town} onChange={set('town')} placeholder="e.g. Nosara" /></Field>
                     <Field label="Phone, for your intro call" optional><input type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="Private to the Xanadu team" /></Field>
+                    <PhotoField label="A photo of you or your space’s logo" value={f.photo} onChange={set('photo')} />
                     <Heard f={f} set={set} />
                   </>
                 )}
@@ -375,6 +421,7 @@ export default function ApplyPage({ role }) {
                     <Field label="Room types" optional><input value={f.rooms} onChange={set('rooms')} placeholder="e.g. Private rooms and shared dorms" /></Field>
                     <Field label="Kitchen and meals" optional><input value={f.kitchen} onChange={set('kitchen')} placeholder="e.g. Plant-based, on-site chef" /></Field>
                     <Field label="Getting here" optional><input value={f.getting_here} onChange={set('getting_here')} placeholder="e.g. 5 min walk to the beach" /></Field>
+                    <SpacePhotos value={f.own_photos} onChange={set('own_photos')} picked={f.photos.length} />
                     <Field label="Website or Instagram" optional><input value={f.links} onChange={set('links')} placeholder="So we can see your space" /></Field>
                   </>
                 )}
@@ -386,6 +433,7 @@ export default function ApplyPage({ role }) {
                     <Field label="Where you’re based"><input value={f.town} onChange={set('town')} placeholder="e.g. Ubud, Bali" /></Field>
                     <Field label="Phone / WhatsApp"><input type="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="+506 8888 8888 · private to the Xanadu team" /></Field>
                     <Field label="Email"><input type="email" value={f.contact_email || who?.email || ''} onChange={set('contact_email')} autoComplete="email" placeholder="you@example.com" /></Field>
+                    <PhotoField label="A photo of you" value={f.photo} onChange={set('photo')} />
                     <Heard f={f} set={set} />
                   </>
                 )}
