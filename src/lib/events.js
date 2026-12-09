@@ -196,7 +196,7 @@ export function safeLink(raw = '') {
 
 /* ---------- Loading ---------- */
 // keep in step with the early request in index.html
-const COLS = 'id,title,description,start_date,end_date,start_time,end_time,venue,town,price_note,contact,link,tags,photo_url,space_id,facilitator_id'
+const COLS = 'id,title,description,start_date,end_date,start_time,end_time,venue,town,price_note,contact,link,tags,photo_url,space_id,facilitator_id,host'
 const sortEvents = (a, b) => (a.start_date ?? '9999').localeCompare(b.start_date ?? '9999') || minutes(a.start_time) - minutes(b.start_time)
 
 /**
