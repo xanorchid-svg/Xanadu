@@ -56,7 +56,7 @@ export default function ShareRitualPage() {
           <p className="lede center deep-lede">We received {f.title || 'your gathering'}. A person looks at every gathering before it goes up, and we’ll email you as soon as it’s live.</p>
           {f.role !== 'neither' && (
             <>
-              <p className="body center narrow">While you wait: join Xanadu free as a {asSpace ? 'Container' : 'Facilitator'} to see who’s going, gather reviews, connect with people in the community and build the perfect ritual or retreat.</p>
+              <p className="body center narrow">While you wait: join Xanadu free as a {asSpace ? 'Container' : 'Facilitator'} to see who’s going, gather reviews and build the perfect ritual or retreat.</p>
               <div className="closing-actions">
                 <Button href={asSpace ? LINKS.container : LINKS.facilitator}>Join free as a {asSpace ? 'Container' : 'Facilitator'}</Button>
                 <Button href={asSpace ? LINKS.facilitator : LINKS.container} variant="ghost">Join as a {asSpace ? 'Facilitator' : 'Container'}</Button>

@@ -39,7 +39,7 @@ export default function Join() {
           <p className="eyebrow">Free to join</p>
           <Reveal className="display">Be first through <Shimmer>the door</Shimmer>.</Reveal>
           <Rise as="p" className="body">
-            Signing up is free. Create your account with the stay you dream of, then say you're going, see who else is, read reviews and meet the community. One-on-one sessions are coming soon.
+            Signing up is free. Create your account with the stay you dream of, then say you're going, see who else is, and read reviews. One-on-one sessions are coming soon.
           </Rise>
           <Rise as="p" className="join-hosts" delay={0.15}>
             Hold a space or guide others? Applying is free too: <a className="text-link" href={LINKS.container}>apply as a Container</a> or <a className="text-link" href={LINKS.facilitator}>a Facilitator</a>.

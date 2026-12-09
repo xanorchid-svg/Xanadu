@@ -160,7 +160,7 @@ export default function JoinModal({ auto = false }) {
         {step === 'seeker' && (
           <form className="jm-form" onSubmit={submit}>
             <h2 id="jm-title" className="jm-title">Be first <Shimmer>through the door</Shimmer></h2>
-            <p className="jm-sub">Create your free Xanadu account to say you're going, see who else is, read reviews and meet the community. One-on-one sessions are coming soon.</p>
+            <p className="jm-sub">Create your free Xanadu account to say you're going, see who else is, and read reviews. One-on-one sessions are coming soon.</p>
             <input className="hp-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.trap} onChange={(e) => setForm({ ...form, trap: e.target.value })} />
             <GoogleJoin intention={intention} stay={stay} source="join-modal" onError={setError} />
             <label className="field">
