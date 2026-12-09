@@ -65,6 +65,7 @@ export default function EventPage({ id }) {
               <h1 className="ev-title">{e.title}</h1>
               <dl className="ev-facts">
                 <div><dt>When</dt><dd>{whenText(e)}{timeRange(e) && <><br />{timeRange(e)}</>}</dd></div>
+                {e.host && <div><dt>With</dt><dd>{e.host}</dd></div>}
                 {(e.venue || e.town) && <div><dt>Where</dt><dd>{[e.venue, e.town].filter(Boolean).join(', ')}</dd></div>}
                 {e.price_note && <div><dt>Price</dt><dd>{e.price_note}</dd></div>}
                 {e.contact && !contact && <div><dt>Contact</dt><dd>{e.contact}</dd></div>}

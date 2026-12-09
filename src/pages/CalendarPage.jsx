@@ -378,7 +378,8 @@ export default function CalendarPage() {
       if (types.length) { const mine = categoriesOf(e); if (!types.some((t) => mine.has(t))) return false }
       // kids' programs stay out of the everyday feed: they show once Kids & family is picked
       if (kidsOnly(e) && !types.includes(KIDS_TYPE)) return false
-      if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
+      // instructors too: "katharina" or "tiamat" finds her gatherings (host name and handle, and the contact line)
+      if (words && !`${e.title} ${e.description} ${e.venue} ${e.town} ${e.host ?? ''} ${e.contact ?? ''} ${(e.tags ?? []).join(' ')}`.toLowerCase().includes(words)) return false
       return true
     })
   }, [events, types, q, free, times, far, me, retreats])
@@ -676,7 +677,7 @@ export default function CalendarPage() {
             {searching && (
               <label className="cal-search rt-search">
                 <span className="sr-only">Search gatherings</span>
-                <input autoFocus type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cacao, ecstatic dance, Guiones…" />
+                <input autoFocus type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cacao, a teacher, Guiones…" />
               </label>
             )}
           </div>
