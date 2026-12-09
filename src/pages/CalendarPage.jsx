@@ -217,7 +217,7 @@ function EventRow({ e, day, weekly, me }) {
           {kindsOf(e) && <span className="rr-kind">{kindsOf(e)}</span>}
           {e.price_note && <span>{e.price_note}</span>}
           {spot && <span className="rr-far">{spot.exact ? '' : '~'}{fmtMiles(miles(me, spot))}</span>}
-          {weekly && <em className="rr-badge">Weekly</em>}
+          {(e.repeat_label || weekly) && <em className="rr-badge">{e.repeat_label || 'Weekly'}</em>}
           {e.end_date && e.end_date !== e.start_date && !running && <em className="rr-badge is-range">{range(e)}{nights(e) ? ` · ${nights(e)} night${nights(e) > 1 ? 's' : ''}` : ''}</em>}
           {verified && <em className="rr-badge is-verified">Verified host ✦</em>}
         </span>

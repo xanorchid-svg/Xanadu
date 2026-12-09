@@ -16,7 +16,56 @@ const ROLES = [
 const TOWNS = ['Playa Guiones', 'Playa Pelada', 'Nosara town', 'Garza', 'San Juanillo', 'Ostional', 'Sámara', 'Other']
 const TYPES = CATEGORIES.map((c) => c.label).filter((l) => l !== 'Festivals & parties')
 
-const EMPTY = { name: '', email: '', phone: '', role: '', title: '', start_date: '', end_date: '', start_time: '', end_time: '', venue: '', town: '', price_note: '', contact: '', link: '', description: '', types: [], trap: '' }
+const EMPTY = { name: '', email: '', phone: '', role: '', title: '', start_date: '', end_date: '', start_time: '', end_time: '', venue: '', town: '', price_note: '', contact: '', link: '', description: '', types: [], trap: '', freq: '', weekdays: [], ends: 'never', ends_on: '', count: '' }
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const ord = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
+const isoDay = (iso) => { const d = new Date(`${iso}T12:00:00`); return ((d.getDay() + 6) % 7) + 1 }
+
+/** How it repeats (Xan, Dec 9, 2026): each date becomes its own listing, three months ahead at a time. */
+function Repeats({ f, setF }) {
+  const day = f.start_date ? isoDay(f.start_date) : 0
+  const dom = f.start_date ? Number(f.start_date.slice(8, 10)) : 0
+  const nth = dom ? Math.ceil(dom / 7) : 0
+  const set = (p) => setF((x) => ({ ...x, ...p }))
+  const weekly = f.freq === 'weekly' || f.freq === 'biweekly'
+  return (
+    <div className="share-repeat">
+      <label className="field"><span>Repeats</span>
+        <select value={f.freq} onChange={(e) => set({ freq: e.target.value, weekdays: (e.target.value === 'weekly' || e.target.value === 'biweekly') && day && !f.weekdays.length ? [day] : f.weekdays })}>
+          <option value="">Doesn’t repeat</option>
+          <option value="weekly">Every week</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="monthly_date" disabled={!dom}>{dom ? `Every month on the ${ord(dom)}` : 'Every month on the same date'}</option>
+          <option value="monthly_weekday" disabled={!dom || nth > 4}>{dom ? `Every month on the ${ord(nth)} ${DAY_NAMES[day - 1]}` : 'Every month on the same weekday'}</option>
+        </select>
+      </label>
+      {weekly && (
+        <div className="share-chips" role="group" aria-label="On these days">
+          {DAYS.map((d, i) => {
+            const on = f.weekdays.includes(i + 1)
+            return <button key={d} type="button" className={`cal-chip ${on ? 'is-on' : ''}`} aria-pressed={on}
+              onClick={() => set({ weekdays: on ? f.weekdays.filter((x) => x !== i + 1 || i + 1 === day) : [...f.weekdays, i + 1].sort() })}>{d}</button>
+          })}
+        </div>
+      )}
+      {f.freq && (
+        <div className="share-grid">
+          <label className="field"><span>Ends</span>
+            <select value={f.ends} onChange={(e) => set({ ends: e.target.value })}>
+              <option value="never">Keeps going</option>
+              <option value="date">On a date</option>
+              <option value="count">After a number of times</option>
+            </select>
+          </label>
+          {f.ends === 'date' && <label className="field"><span>Last date</span><input type="date" required min={f.start_date} value={f.ends_on} onChange={(e) => set({ ends_on: e.target.value })} /></label>}
+          {f.ends === 'count' && <label className="field"><span>How many times</span><input type="number" required min={2} max={200} value={f.count} onChange={(e) => set({ count: e.target.value })} placeholder="e.g. 8" /></label>}
+        </div>
+      )}
+    </div>
+  )
+}
 
 /** List your gathering: anyone can share one. A person looks at it, and we email the sharer when it's live. */
 export default function ShareRitualPage() {
@@ -39,6 +88,7 @@ export default function ShareRitualPage() {
         start_date: f.start_date, end_date: f.end_date, start_time: f.start_time, end_time: f.end_time,
         venue: f.venue, town: f.town === 'Other' ? '' : f.town, price_note: f.price_note,
         contact: f.contact || f.phone, link: f.link, description: f.description, tags,
+        ...(f.freq ? { repeat: { freq: f.freq, weekdays: f.weekdays, ends_on: f.ends === 'date' ? f.ends_on : '', count: f.ends === 'count' ? f.count : '' } } : {}),
       },
     })
     if (err) { setError(err.message.replace(/^.*?: /, '')); setState('idle'); return }
@@ -109,6 +159,7 @@ export default function ShareRitualPage() {
               <label className="field"><span>Starts</span><input value={f.start_time} onChange={set('start_time')} maxLength={20} placeholder="6:30 pm" /></label>
               <label className="field"><span>Ends <small>optional</small></span><input value={f.end_time} onChange={set('end_time')} maxLength={20} placeholder="8:00 pm" /></label>
             </div>
+            <Repeats f={f} setF={setF} />
             <div className="share-grid">
               <label className="field"><span>Place</span><input value={f.venue} onChange={set('venue')} maxLength={160} placeholder="Studio, center or “shared when you book”" /></label>
               <label className="field"><span>Area</span>
